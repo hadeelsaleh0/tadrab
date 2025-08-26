@@ -1,5 +1,4 @@
 // frontend/src/pages/ResetPasswordPage.jsx
-
 import React from "react";
 import {
   Box,
@@ -15,41 +14,75 @@ const ResetPasswordPage = () => {
   const theme = useTheme();
   const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
+  const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
+
+  const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
+
+  const fieldH = isSmDown ? 40 : 48;
+
+  const filledInputSx = {
+    "& .MuiFilledInput-root": {
+      bgcolor: "#ECF1F6",
+      borderRadius: "15px",
+      height: fieldH,        
+      padding: 0,            
+    },
+    "& .MuiFilledInput-input": {
+      textAlign: "center",   
+      padding: "0 16px",     
+      lineHeight: `${fieldH}px`, 
+      fontFamily: "Cairo",
+      fontSize: isSmDown ? "14px" : "16px",
+      fontWeight: 500,
+    },
+    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
+      borderBottom: "none",
+    },
+  };
 
   return (
     <Box
       sx={{
         width: "100vw",
-        height: "100vh",
+        minHeight: "100vh",
         display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
         fontFamily: "Cairo, sans-serif",
         backgroundColor: "#f5f5f5",
         overflow: "hidden",
-        flexDirection: isMdDown ? "column" : "row-reverse",
+        flexDirection: { xs: "column", lg: "row-reverse" },
+        alignItems: { xs: "flex-start", lg: "center" },
+        justifyContent: { xs: "flex-start", md: "flex-start", lg: "center" },
+        px: { xs: 2, md: 3 },
+        gap: { xs: 0, lg: 4 },
       }}
     >
-      {/* ✅ الشق الأيسر - الخلفية والصورة */}
-      {!isSmDown && (
+      {isMdDown && (
+        <Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: 0 }}>
+          <Box
+            component="img"
+            src="/images/logo.png"
+            alt="Tadrab Logo"
+            sx={{ width: logoPx, height: logoPx, objectFit: "contain" }}
+          />
+        </Box>
+      )}
+
+      {isLgUp && (
         <Box
           sx={{
-            width: isMdDown ? "90vw" : "704px",
-            height: isMdDown ? "400px" : "880px",
+            width: 704,
+            height: 880,
             backgroundColor: "#317B74",
             borderRadius: "25px",
             position: "relative",
             overflow: "hidden",
-            margin: isMdDown ? "0 auto 0" : "0 32px 0 0",
-            marginTop: isMdDown ? "-20px" : "-40px", // ✅ رفع الشق الأيسر لفوق
-          }}
+            flexShrink: 0,
+ml: { lg: "0px" }          }}
         >
           <Box
             sx={{
               position: "absolute",
               inset: 0,
-              width: "100%",
-              height: "100%",
               backgroundImage: "url('/images/labtob.png')",
               backgroundSize: "cover",
               backgroundPosition: "center",
@@ -57,39 +90,25 @@ const ResetPasswordPage = () => {
               zIndex: 1,
             }}
           />
-          <img
+          <Box
+            component="img"
             src="/images/Intersect.png"
             alt=""
-            style={{
-              position: "absolute",
-              width: "426.62px",
-              height: "426.93px",
-              top: "-107px",
-              left: "325px",
-              opacity: 0.1,
-              zIndex: 2,
-            }}
+            sx={{ position: "absolute", width: 426.62, height: 426.93, top: -107, left: 325, opacity: 0.1, zIndex: 2 }}
           />
-          <img
+          <Box
+            component="img"
             src="/images/Union.png"
             alt=""
-            style={{
-              position: "absolute",
-              width: "414.21px",
-              height: "498.15px",
-              bottom: 0,
-              left: "217px",
-              opacity: 0.1,
-              zIndex: 2,
-            }}
+            sx={{ position: "absolute", width: 414.21, height: 498.15, bottom: 0, left: 217, opacity: 0.1, zIndex: 2 }}
           />
           <Box
             sx={{
               position: "absolute",
-              top: "64px",
-              left: "180px",
-              width: "420px",
-              height: "120px",
+              top: 64,
+              left: 180,
+              width: 420,
+              height: 120,
               textAlign: "center",
               color: "#fff",
               zIndex: 3,
@@ -97,44 +116,14 @@ const ResetPasswordPage = () => {
               flexDirection: "column",
               justifyContent: "center",
               alignItems: "center",
-              opacity: 1,
             }}
           >
-            <Typography
-              fontSize="24px"
-              fontWeight={900}
-              sx={{
-                fontFamily: "Cairo, sans-serif",
-                lineHeight: 1,
-                textAlign: "center",
-              }}
-            >
+            <Typography fontSize={24} fontWeight={900} sx={{ lineHeight: 1 }}>
               انطلق نحو النمو، مستقبلك يبدأ هنا
             </Typography>
-            <Typography
-              fontSize="24px"
-              fontWeight={900}
-              mt={5}
-              sx={{
-                fontFamily: "Cairo, sans-serif",
-                lineHeight: 1,
-                textAlign: "center",
-              }}
-            >
+            <Typography fontSize={24} fontWeight={900} mt={5} sx={{ lineHeight: 1 }}>
               مع{" "}
-              <Box
-                component="span"
-                sx={{
-                  color: "#F9A825",
-                  fontSize: "48px",
-                  fontWeight: 900,
-                  fontFamily: "Cairo",
-                  lineHeight: "100%",
-                  textAlign: "center",
-                  letterSpacing: 0,
-                  fontStyle: "normal",
-                }}
-              >
+              <Box component="span" sx={{ color: "#F9A825", fontSize: 48, fontWeight: 900 }}>
                 تدرّب
               </Box>
             </Typography>
@@ -142,126 +131,89 @@ const ResetPasswordPage = () => {
         </Box>
       )}
 
-      {/* ✅ الشق الأيمن - الفورم */}
+      {/* الشق الأيمن - الفورم */}
       <Box
         dir="rtl"
         sx={{
-          width: isSmDown ? "100vw" : "536px",
-          height: "100%",
+          width: "100%",
+          maxWidth: 536,
+          mx: { xs: "auto", lg: 0 },
+          pt: { xs: 0, md: 6, lg: 0 },
+          mt: { xs: 3, sm: 4, md: 0 },
           display: "flex",
           flexDirection: "column",
-          justifyContent: "flex-start", // ✅ رفع المحتوى لفوق
           alignItems: "center",
-          px: isSmDown ? 2 : 0,
-          pt: isSmDown ? 4 : 6, // ✅ padding-top لرفع المحتوى أيضًا
         }}
       >
-        {/* Logo and Heading */}
-        <Stack
-          width={isSmDown ? "160px" : "250px"}
-          alignItems="center"
-          spacing={1.5}
-          mb={2}
-        >
-          <img
-            src="/images/logo.png"
-            alt="Tadrab Logo"
-            style={{
-              width: isSmDown ? "120px" : "250px",
-              height: isSmDown ? "120px" : "250px",
-            }}
-          />
+        {/* عنوان ونبذة */}
+        <Stack alignItems="center" spacing={0.5} mb={2}>
+          {!isMdDown && (
+            <Box
+              component="img"
+              src="/images/logo.png"
+              alt="Tadrab Logo"
+              sx={{ width: logoPx, height: logoPx, objectFit: "contain", mb: 1 }}
+            />
+          )}
           <Typography
-            fontSize={isSmDown ? "22px" : "23px"}
+            fontSize={{ xs: 24, md: 28, lg: 30 }}
             fontWeight={800}
-            color="#000"
+            color="#0C1629"
             textAlign="center"
-            sx={{
-              fontFamily: "Cairo",
-              whiteSpace: "nowrap", // ✅ لتكون بسطر واحد
-            }}
+            sx={{ whiteSpace: "nowrap" }}
           >
             تعيين كلمة مرور جديدة
           </Typography>
-          <Typography
-            fontSize="14px"
-            color="#888"
-            textAlign="center"
-            sx={{ fontFamily: "Cairo" }}
-          >
+          <Typography fontSize={{ xs: 12, lg: 13 }} color="#888" textAlign="center">
             يجب أن تكون 8 أحرف على الأقل
           </Typography>
         </Stack>
 
-        {/* Form Section */}
-        <Stack spacing={isSmDown ? 2 : 4} width="100%">
-          {/* Password Field */}
-          <Stack spacing={1}>
-            <Typography
-              color="#000000cc"
-              sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "14px" : "inherit" }}
-            >
+    
+        <Box sx={{ height: { xs: 32, sm: 40, md: 32 } }} />
+
+        <Stack spacing={0} width="100%">
+          <Stack spacing={{ xs: 2, sm: 2.5, md: 2 }}>
+            <Typography color="#000000cc" sx={{ fontSize: isSmDown ? "14px" : "16px" }}>
               كلمة المرور:
             </Typography>
             <TextField
+              type="password"
               variant="filled"
               placeholder="أدخل كلمة المرور"
               fullWidth
-              InputProps={{
-                disableUnderline: true,
-                style: {
-                  textAlign: "center",
-                  padding: isSmDown ? "8px 8px" : "10px 16px",
-                  height: isSmDown ? "40px" : "48px",
-                  backgroundColor: "#ECF1F6",
-                  borderRadius: "15px",
-                  fontFamily: "Cairo",
-                  fontSize: isSmDown ? "14px" : "16px",
-                  fontWeight: 500,
-                },
-              }}
+              InputProps={{ disableUnderline: true }}
+              sx={filledInputSx}
             />
           </Stack>
 
-          {/* Confirm Password Field */}
-          <Stack spacing={1}>
-            <Typography
-              color="#000000cc"
-              sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "14px" : "inherit" }}
-            >
+          <Box sx={{ height: { xs: 30, sm: 55, md: 55 } }} />
+
+          <Stack spacing={{ xs: 2, sm: 2.5, md: 2 }}>
+            <Typography color="#000000cc" sx={{ fontSize: isSmDown ? "14px" : "16px" }}>
               تأكيد كلمة المرور:
             </Typography>
             <TextField
+              type="password"
               variant="filled"
               placeholder="أدخل كلمة مرور جديدة"
               fullWidth
-              InputProps={{
-                disableUnderline: true,
-                style: {
-                  textAlign: "center",
-                  padding: isSmDown ? "8px 8px" : "10px 16px",
-                  height: isSmDown ? "40px" : "48px",
-                  backgroundColor: "#ECF1F6",
-                  borderRadius: "15px",
-                  fontFamily: "Cairo",
-                  fontSize: isSmDown ? "14px" : "16px",
-                  fontWeight: 500,
-                },
-              }}
+              InputProps={{ disableUnderline: true }}
+              sx={filledInputSx}
             />
           </Stack>
 
-          {/* Submit Button */}
+          <Box sx={{ height: { xs: 28, sm: 32, md: 32 } }} />
+
           <Button
             variant="contained"
             fullWidth
             sx={{
               backgroundColor: "#317B74",
               borderRadius: "15px",
-              height: isSmDown ? "40px" : "48px",
+              height: fieldH,
               fontSize: isSmDown ? "14px" : "16px",
               fontWeight: 600,
-              textAlign: "center",
               fontFamily: "Cairo",
               "&:hover": { backgroundColor: "#2d6e69" },
             }}

@@ -7,6 +7,9 @@ import './index.css';
 
 const theme = createTheme({
   direction: 'rtl',
+  typography: {
+    fontFamily: 'Cairo, sans-serif', // ✅ تطبيق خط Cairo على كل المشروع
+  },
 });
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

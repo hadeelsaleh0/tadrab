@@ -10,7 +10,7 @@ function App() {
     <Router>
       <Routes>
         {/* ✅ أول صفحة تظهر عند الدخول */}
-        <Route path="/" element={<VerifyCode />} />
+        <Route path="/" element={<SignInPage />} />
 
         {/* بقية الصفحات */}
         <Route path="/login" element={<SignInPage />} />
