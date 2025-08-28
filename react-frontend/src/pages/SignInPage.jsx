@@ -1,5 +1,5 @@
 import React from "react";
-import {npm start
+import {
 
   Box,
   Stack,

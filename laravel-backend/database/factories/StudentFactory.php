@@ -18,12 +18,11 @@ class StudentFactory extends Factory
     public function definition(): array
     {
         return [
-             'university_id_number' => fake()->unique()->numberBetween(1000000, 9999999),
-            'user_id' => fake()->unique()->randomElement(User::pluck('id')->toArray()),
-            'major' => fake()->word(),
-            'faculty' => fake()->word(),
-            'cv' => fake()->url(),
-            'image' => fake()->imageUrl(640, 480, 'people'),
+                    'university_id_number' => $this->faker->unique()->numerify('U####'),
+                    'major' => $this->faker->word(),
+                    'faculty' => $this->faker->word(),
+                    'cv' => $this->faker->text(100),
+                    'image' => $this->faker->imageUrl(),
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,12 +18,14 @@ class CompanyFactory extends Factory
     public function definition(): array
     {
         return [
-         'field_of_work' => substr(fake()->jobTitle(), 0, 45),
-            'description' => substr(fake()->text(200), 0, 255),
-            'image' => fake()->imageUrl(640, 480, 'business'),
-            'phone' => fake()->phoneNumber(),
-            'location' => fake()->city(),
-            'commercial_registration_number' => fake()->unique()->numerify('CRN####'),
-        ];
+        'field_of_work' =>$this->faker->text(30),
+        'description' => $this->faker->sentence(),
+        'image' => $this->faker->imageUrl(),
+        'phone' => $this->faker->phoneNumber(),
+        'location' => $this->faker->city(),
+        'commercial_registration_number' => $this->faker->unique()->bothify('CRN####'), 
+        'user_id' => User::all()->random()->id,
+    ];
+    
     }
 }
