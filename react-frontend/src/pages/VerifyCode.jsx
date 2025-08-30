@@ -1,8 +1,9 @@
 // frontend/src/pages/VerifyCodePage.jsx
-import React, { useMemo } from "react";
-import { Box, Stack, Typography, Button, TextField, Link } from "@mui/material";
+import React, { useMemo, useEffect, useState } from "react";
+import { Box, Stack, Typography, Button, TextField, Link, Alert } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { useLocation } from "react-router-dom";
 
 const VerifyCodePage = () => {
   const theme = useTheme();
@@ -10,22 +11,63 @@ const VerifyCodePage = () => {
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
   const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
 
-  const CODE_LENGTH = isSmDown ? 4 : 6;
+  // ثبّت الطول على 6 (عدّل عند الحاجة)
+  const CODE_LENGTH = 6;
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
 
+  // ريفرنِسات الخانات
   const inputsRef = useMemo(
     () => Array.from({ length: CODE_LENGTH }, () => React.createRef()),
     [CODE_LENGTH]
   );
 
+  // الحالة
+  const [digits, setDigits] = useState(Array(CODE_LENGTH).fill(""));
+  const code = useMemo(() => digits.join(""), [digits]);
+
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const emailFromLink = params.get("email") || "";
+  const emailFromStorage = typeof window !== "undefined" ? sessionStorage.getItem("tadrab_email") || "" : "";
+  const email = emailFromLink || emailFromStorage;
+
+  const [resendCd, setResendCd] = useState(0);
+  const [successMsg, setSuccessMsg] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [fieldError, setFieldError] = useState("");
+
+  
+  useEffect(() => {
+    setDigits(Array(CODE_LENGTH).fill(""));
+  }, [CODE_LENGTH]);
+
+  // عدّاد إعادة الإرسال (UI فقط)
+  useEffect(() => {
+    if (resendCd <= 0) return;
+    const t = setInterval(() => setResendCd(s => s - 1), 1000);
+    return () => clearInterval(t);
+  }, [resendCd]);
+
+  const setDigit = (idx, val) => {
+    setDigits(prev => {
+      const next = [...prev];
+      next[idx] = val;
+      return next;
+    });
+  };
+
   const handleChange = (e, idx) => {
-    const val = e.target.value.replace(/\D/g, "");
-    e.target.value = val.slice(0, 1);
+    const val = e.target.value.replace(/\D/g, "").slice(0, 1);
+    setDigit(idx, val);
+    e.target.value = val;
     if (val && idx < CODE_LENGTH - 1) inputsRef[idx + 1].current?.focus();
   };
 
   const handleKeyDown = (e, idx) => {
-    if (e.key === "Backspace" && !e.currentTarget.value && idx > 0) inputsRef[idx - 1].current?.focus();
+    if (e.key === "Backspace" && !e.currentTarget.value && idx > 0) {
+      inputsRef[idx - 1].current?.focus();
+      setDigit(idx - 1, "");
+    }
     if (e.key === "ArrowLeft" && idx > 0) inputsRef[idx - 1].current?.focus();
     if (e.key === "ArrowRight" && idx < CODE_LENGTH - 1) inputsRef[idx + 1].current?.focus();
   };
@@ -33,9 +75,45 @@ const VerifyCodePage = () => {
   const handlePaste = (e) => {
     const data = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, CODE_LENGTH);
     if (!data) return;
-    data.split("").forEach((d, i) => { if (inputsRef[i]?.current) inputsRef[i].current.value = d; });
+    const arr = Array(CODE_LENGTH).fill("");
+    data.split("").forEach((d, i) => {
+      arr[i] = d;
+      if (inputsRef[i]?.current) inputsRef[i].current.value = d;
+    });
+    setDigits(arr);
     inputsRef[Math.min(data.length - 1, CODE_LENGTH - 1)].current?.focus();
     e.preventDefault();
+  };
+
+  //  بدون fetch: تجهيز payload + إطلاق Events للاستماع لاحقًا من الباك/التكامل
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSuccessMsg("");
+    setServerError("");
+    setFieldError("");
+
+    if (code.length !== CODE_LENGTH) {
+      setFieldError(`أدخل ${CODE_LENGTH} أرقام كاملة`);
+      return;
+    }
+
+    const payload = { code, email };
+    // Event يمكن للباك/التكامل الاستماع له لاحقًا
+    window.dispatchEvent(new CustomEvent("tadrab:verify-code", { detail: payload }));
+    console.log("tadrab:verify-code", payload);
+
+    setSuccessMsg("تم تجهيز بيانات التحقق (جاهزة للإرسال للسيرفر).");
+  };
+
+  const handleResend = () => {
+    if (resendCd > 0) return;
+
+    const payload = { email };
+    window.dispatchEvent(new CustomEvent("tadrab:resend-code", { detail: payload }));
+    console.log("tadrab:resend-code", payload);
+
+    setSuccessMsg("تم تجهيز طلب إعادة الإرسال (UI).");
+    setResendCd(60); // عدّاد واجهة فقط
   };
 
   return (
@@ -55,6 +133,7 @@ const VerifyCodePage = () => {
         gap: { xs: 3, md: 4 },
       }}
     >
+      {/* بانل يسار */}
       <Box
         sx={{
           display: { xs: "none", md: "none", lg: "block" },
@@ -128,7 +207,7 @@ const VerifyCodePage = () => {
           pb: { xs: 4, sm: 5, md: 0 },
         }}
       >
-        {/* الشعار الموحّد */}
+        {/* الشعار */}
         <Box
           component="img"
           src="/images/logo.png"
@@ -143,96 +222,114 @@ const VerifyCodePage = () => {
           }}
         />
 
-        <Typography
-          sx={{
-            fontWeight: 800,
-            color: "#0C1629",
-            fontSize: { xs: 28, md: 28 },
-            mb: 0.5,
-            textAlign: "center",
-          }}
-        >
+        <Typography sx={{ fontWeight: 800, color: "#0C1629", fontSize: { xs: 28, md: 28 }, mb: 0.5, textAlign: "center" }}>
           رمز التحقق
         </Typography>
         <Typography sx={{ color: "#7b7b7b", fontSize: { xs: 14, md: 16 }, textAlign: "center" }}>
           يرجى إدخال الرمز الذي أرسلناه إلى البريد
         </Typography>
-        <Typography sx={{ color: "#317B74", fontSize: 13, mt: 1, textAlign: "center" }}>
-          example@gmail.com
-        </Typography>
+        {email ? (
+          <Typography sx={{ color: "#317B74", fontSize: 13, mt: 1, textAlign: "center", direction: "ltr" }}>
+            {email}
+          </Typography>
+        ) : (
+          <Typography sx={{ color: "#317B74", fontSize: 13, mt: 1, textAlign: "center" }}>
+            example@gmail.com
+          </Typography>
+        )}
 
-     
-<Typography
-  sx={{
-    width: "100%",
-    textAlign: "right",
-    color: "#5B6B73",
-    fontWeight: 600,
-    fontSize: { xs: 16, md: 18 },
-    mt: { xs: 6, sm: 7, md: 5 },   
-    mb: { xs: 1.25, md: 1.5 },
-  }}
->
-  الرمز:
-</Typography>
-
-
-        <Stack
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-          gap={{ xs: 3.2, sm: 3.6, md: 2.6 }}
-          sx={{ width: "100%" }}
-          onPaste={handlePaste}
-        >
-          {Array.from({ length: CODE_LENGTH }).map((_, i) => (
-            <TextField
-              key={i}
-              inputRef={inputsRef[i]}
-              onChange={(e) => handleChange(e, i)}
-              onKeyDown={(e) => handleKeyDown(e, i)}
-              inputProps={{ maxLength: 1, inputMode: "numeric", pattern: "[0-9]*" }}
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  width: { xs: 50, sm: 54, md: 52 },
-                  height: { xs: 50, sm: 54, md: 52 },
-                  borderRadius: "50%",
-                  border: "2px solid #9AA4AC",
-                  bgcolor: "#fff",
-                  "&.Mui-focused": { boxShadow: "0 0 0 3px rgba(154,164,172,0.18)" },
-                  "& input": {
-                    textAlign: "center",
-                    fontWeight: 700,
-                    padding: 0,
-                    fontSize: { xs: 22, sm: 22, md: 22 },
-                  },
-                },
-                "& fieldset": { border: "none" },
-              }}
-            />
-          ))}
+        {/* رسائل واجهة */}
+        <Stack sx={{ width: "100%", mt: 2 }} spacing={1}>
+          {successMsg && <Alert severity="success" sx={{ borderRadius: 2 }}>{successMsg}</Alert>}
+          {serverError && <Alert severity="error" sx={{ borderRadius: 2 }}>{serverError}</Alert>}
+          {fieldError && !serverError && <Alert severity="warning" sx={{ borderRadius: 2 }}>{fieldError}</Alert>}
         </Stack>
 
-        <Button
-          variant="contained"
-          fullWidth
+        {/* عنوان الحقل */}
+        <Typography
           sx={{
-            mt: { xs: 3.5, sm: 4.5, md: 5 },
-            mb: 2,
-            height: { xs: 46, md: 50 },
-            borderRadius: "15px",
-            bgcolor: "#317B74",
+            width: "100%",
+            textAlign: "right",
+            color: "#5B6B73",
             fontWeight: 600,
-            "&:hover": { bgcolor: "#2d6e69" },
+            fontSize: { xs: 16, md: 18 },
+            mt: { xs: 4, sm: 5, md: 4 },
+            mb: { xs: 1.25, md: 1.5 },
           }}
         >
-          إرسال
-        </Button>
+          الرمز:
+        </Typography>
+
+        {/* الفورم */}
+        <Box component="form" onSubmit={handleSubmit} noValidate sx={{ width: "100%" }} onPaste={handlePaste}>
+          {/* hidden inputs للاتساق مع الباك لاحقًا */}
+          <input type="hidden" name="code" value={code} />
+          {email && <input type="hidden" name="email" value={email} />}
+
+          <Stack
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+            gap={{ xs: 3.2, sm: 3.6, md: 2.6 }}
+            sx={{ width: "100%" }}
+          >
+            {Array.from({ length: CODE_LENGTH }).map((_, i) => (
+              <TextField
+                key={i}
+                inputRef={inputsRef[i]}
+                onChange={(e) => handleChange(e, i)}
+                onKeyDown={(e) => handleKeyDown(e, i)}
+                inputProps={{ maxLength: 1, inputMode: "numeric", pattern: "[0-9]*", style: { textAlign: "center" }, dir: "ltr" }}
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    width: { xs: 50, sm: 54, md: 52 },
+                    height: { xs: 50, sm: 54, md: 52 },
+                    borderRadius: "50%",
+                    border: "2px solid #9AA4AC",
+                    bgcolor: "#fff",
+                    "&.Mui-focused": { boxShadow: "0 0 0 3px rgba(154,164,172,0.18)" },
+                    "& input": {
+                      textAlign: "center",
+                      fontWeight: 700,
+                      padding: 0,
+                      fontSize: { xs: 22, sm: 22, md: 22 },
+                    },
+                  },
+                  "& fieldset": { border: "none" },
+                }}
+              />
+            ))}
+          </Stack>
+
+          <Button
+            type="submit"
+            variant="contained"
+            fullWidth
+            sx={{
+              mt: { xs: 3.5, sm: 4.5, md: 5 },
+              mb: 2,
+              height: { xs: 46, md: 50 },
+              borderRadius: "15px",
+              bgcolor: "#317B74",
+              fontWeight: 600,
+              "&:hover": { bgcolor: "#2d6e69" },
+            }}
+          >
+            إرسال
+          </Button>
+        </Box>
 
         <Typography sx={{ fontSize: 13, color: "#888", textAlign: "center" }}>
           ألم تستلم الرمز؟{" "}
-          <Link href="#" underline="none" sx={{ color: "#317B74", cursor: "pointer", fontWeight: 600 }}>
-            أعد إرسال الرمز
+          <Link
+            component="button"
+            type="button"
+            underline="none"
+            onClick={handleResend}
+            disabled={resendCd > 0}
+            sx={{ color: resendCd > 0 ? "#9AA4AC" : "#317B74", cursor: "pointer", fontWeight: 600 }}
+          >
+            {resendCd > 0 ? `أعد الإرسال خلال ${resendCd}s` : "أعد إرسال الرمز"}
           </Link>
         </Typography>
       </Box>
