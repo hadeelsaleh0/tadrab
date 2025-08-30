@@ -1,6 +1,6 @@
-import React from "react";
-import {
 
+import React, { useRef } from "react";
+import {
   Box,
   Stack,
   TextField,
@@ -13,20 +13,21 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 
 const SignInPage = () => {
   const theme = useTheme();
-  const isMdDown = useMediaQuery(theme.breakpoints.down("md")); // tablet & down
-  const isSmDown = useMediaQuery(theme.breakpoints.down("sm")); // phone
-  const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));  // laptop/desktop
+  const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
+  const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
+  const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
 
-  // أحجام اللوجو القياسية
+  const navigate = useNavigate();
+  const pwdRef = useRef(null);
+
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
-
-  // ارتفاع الحقل لتوسيط النص رأسيًا
   const fieldH = isSmDown ? 46 : 52;
 
-  // ستايل موحد لحقل variant="filled" (البريد)
+
   const filledInputSx = {
     "& .MuiFilledInput-root": {
       bgcolor: "#ECF1F6",
@@ -35,16 +36,64 @@ const SignInPage = () => {
       p: 0,
     },
     "& .MuiFilledInput-input": {
-      textAlign: "center",
+      textAlign: "right", 
       padding: "0 16px",
       lineHeight: `${fieldH}px`,
       fontFamily: "Cairo",
       fontSize: isSmDown ? "15px" : "16px",
       fontWeight: 500,
     },
+    "& .MuiFilledInput-input::placeholder": {
+      textAlign: "right",
+    },
     "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
       borderBottom: "none",
     },
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const payload = {
+      email: (fd.get("email") || "").toString(),
+      password: (fd.get("password") || "").toString(),
+      remember: fd.get("remember") != null,
+    };
+
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        // credentials: "include",
+      });
+
+      if (res.status === 422) {
+        const data = await res.json();
+        alert(Object.values(data.errors || {}).flat().join("\n"));
+        return;
+      }
+      if (res.status === 401) {
+        alert("بيانات الدخول غير صحيحة");
+        return;
+      }
+      if (!res.ok) {
+        const msg = await res.text();
+        alert(msg || `حدث خطأ غير متوقع (${res.status})`);
+        return;
+      }
+
+      navigate("/verify-code", { replace: true });
+    } catch (err) {
+      console.error(err);
+      alert("تعذّر الاتصال بالخادم");
+    }
+  };
+
+  const togglePassword = () => {
+    if (!pwdRef.current) return;
+    pwdRef.current.type =
+      pwdRef.current.type === "password" ? "text" : "password";
   };
 
   return (
@@ -63,7 +112,6 @@ const SignInPage = () => {
         px: { xs: 2, md: 0 },
       }}
     >
-      {/* لوجو أعلى الصفحة على الجوال/تابلت (ثابت) */}
       {isMdDown && (
         <Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: 0 }}>
           <Box
@@ -75,7 +123,6 @@ const SignInPage = () => {
         </Box>
       )}
 
-      {/* الصورة الجانبية: تختفي على الجوال والتابلت */}
       {!isMdDown && (
         <Box
           sx={{
@@ -162,7 +209,6 @@ const SignInPage = () => {
         </Box>
       )}
 
-      {/* فورم */}
       <Box
         dir="rtl"
         sx={{
@@ -173,11 +219,10 @@ const SignInPage = () => {
           alignItems: "center",
           position: "relative",
           ml: isMdDown ? 0 : "32px",
-          mt: { xs: 3, sm: 4, md: 0 }, // ينزل المحتوى تحت اللوجو في الجوال/تابلت
+          mt: { xs: 3, sm: 4, md: 0 },
           mb: isMdDown ? 3 : 0,
         }}
       >
-        {/* العنوان فقط على الجوال/تابلت (اللوجو فوق) وعلى الدِسكتوب نظهر اللوجو + العنوان */}
         <Stack alignItems="center" spacing={1.5} mb={2} mt={0}>
           {!isMdDown && (
             <img
@@ -197,140 +242,153 @@ const SignInPage = () => {
           </Typography>
         </Stack>
 
-        {/* الحقول */}
-        <Stack spacing={isSmDown ? 2 : 4} width="100%">
-          {/* البريد */}
-          <Stack spacing={1.5}>
-            <Typography color="#000000cc" sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px" }}>
-              البريد الإلكتروني:
-            </Typography>
-            <TextField
-              variant="filled"
-              placeholder="أدخل البريد الإلكتروني"
-              fullWidth
-              InputProps={{ disableUnderline: true }}
-              sx={filledInputSx}
-            />
-          </Stack>
+        <Box component="form" onSubmit={handleSubmit} noValidate width="100%">
+          <Stack spacing={isSmDown ? 2 : 4} width="100%">
+            {/* البريد */}
+            <Stack spacing={1.5}>
+              <Typography
+                color="#000000cc"
+                sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px", textAlign: "right", width: "100%" }}
+              >
+                البريد الإلكتروني:
+              </Typography>
+              <TextField
+                name="email"
+                type="email"
+                variant="filled"
+                placeholder="أدخل البريد الإلكتروني"
+                autoComplete="email"
+                required
+                fullWidth
+                InputProps={{ disableUnderline: true }}
+                inputProps={{ dir: "rtl" }}     
+                sx={filledInputSx}
+              />
+            </Stack>
 
-          {/* كلمة المرور */}
-          <Stack spacing={1.5}>
-            <Typography color="#000000cc" sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px" }}>
-              كلمة المرور:
-            </Typography>
+            {/* كلمة المرور */}
+            <Stack spacing={1.5}>
+              <Typography
+                color="#000000cc"
+                sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px", textAlign: "right", width: "100%" }}
+              >
+                كلمة المرور:
+              </Typography>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  bgcolor: "#ECF1F6",
+                  borderRadius: "15px",
+                  justifyContent: "space-between",
+                  height: fieldH,
+                  px: 1,
+                  fontFamily: "Cairo",
+                }}
+              >
+                <TextField
+                  name="password"
+                  type="password"
+                  variant="filled"
+                  placeholder="أدخل كلمة المرور"
+                  autoComplete="current-password"
+                  required
+                  fullWidth
+                  inputRef={pwdRef}
+                  InputProps={{ disableUnderline: true }}
+                  inputProps={{ dir: "rtl" }} 
+                  sx={{
+                    "& .MuiFilledInput-root": { bgcolor: "transparent", height: "100%", p: 0 },
+                    "& .MuiFilledInput-input": { 
+                      padding: "0 16px",
+                      lineHeight: `${fieldH}px`,
+                      fontFamily: "Cairo",
+                      fontSize: isSmDown ? "15px" : "16px",
+                      fontWeight: 500,
+                    },
+                    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
+                      borderBottom: "none",
+                    },
+                    "& .MuiFilledInput-input::placeholder": {
+                      textAlign: "right",
+                    },
+                  }}
+                />
+                <IconButton aria-label="إظهار/إخفاء كلمة المرور" onClick={togglePassword}>
+                  <img
+                    src="/images/eye-icon.png"
+                    alt="Toggle Password"
+                    style={{ width: isSmDown ? "20px" : "22px", height: isSmDown ? "18px" : "20px" }}
+                  />
+                </IconButton>
+              </Box>
+            </Stack>
+
+         
             <Box
               sx={{
                 display: "flex",
                 alignItems: "center",
-                bgcolor: "#ECF1F6",
-                borderRadius: "15px",
                 justifyContent: "space-between",
-                height: fieldH,
-                px: 1,
-                fontFamily: "Cairo",
+                width: "100%",
+                mt: 1,
               }}
             >
-              <TextField
-                type="password"
-                variant="filled"
-                placeholder="أدخل كلمة المرور"
-                fullWidth
-                InputProps={{ disableUnderline: true }}
-                sx={{
-                  "& .MuiFilledInput-root": {
-                    bgcolor: "transparent",
-                    height: "100%",
-                    p: 0,
-                  },
-                  "& .MuiFilledInput-input": {
-                    textAlign: "center",
-                    padding: "0 16px",
-                    lineHeight: `${fieldH}px`,
-                    fontFamily: "Cairo",
-                    fontSize: isSmDown ? "15px" : "16px",
-                    fontWeight: 500,
-                  },
-                  "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
-                    borderBottom: "none",
-                  },
-                }}
+              <FormControlLabel
+                control={<Checkbox name="remember" size="small" />}
+                label={<Typography sx={{ fontFamily: "Cairo", fontSize: "12px" }}>تذكرني لاحقًا</Typography>}
+                sx={{ m: 0 }}
               />
-              <IconButton>
-                <img
-                  src="/images/eye-icon.png"
-                  alt="Toggle Password"
-                  style={{ width: isSmDown ? "20px" : "22px", height: isSmDown ? "18px" : "20px" }}
-                />
-              </IconButton>
-            </Box>
-          </Stack>
 
-          {/* نفس السطر: تذكرني لاحقًا (يمين) + هل نسيت كلمة المرور؟ (يسار) */}
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              width: "100%",
-              mt: 1,
-            }}
-          >
-            <FormControlLabel
-              control={<Checkbox size="small" />}
-              label={<Typography sx={{ fontFamily: "Cairo", fontSize: "12px" }}>تذكرني لاحقًا</Typography>}
-              sx={{ m: 0 }}
-            />
-            <Link
-              href="#"
+              <Link
+                component={RouterLink}
+                to="/forgot-password"
+                sx={{ fontFamily: "Cairo", fontWeight: 600, fontSize: "12px", color: "#D32F2F", textDecoration: "none" }}
+              >
+                هل نسيت كلمة المرور؟
+              </Link>
+            </Box>
+
+            {/* زر الدخول */}
+            <Button
+              type="submit"
+              variant="contained"
+              fullWidth
               sx={{
+                backgroundColor: "#317B74",
+                borderRadius: "18px",
+                height: isSmDown ? "48px" : "56px",
+                fontSize: isSmDown ? "16px" : "18px",
+                fontWeight: 700,
+                textAlign: "center",
                 fontFamily: "Cairo",
-                fontWeight: 600,
-                fontSize: "12px",
-                color: "#D32F2F",
-                textDecoration: "none",
+                letterSpacing: "0.3px",
+                "&:hover": { backgroundColor: "#2d6e69" },
               }}
             >
-              هل نسيت كلمة المرور؟
-            </Link>
-          </Box>
+              تسجيل الدخول
+            </Button>
 
-          {/* زر الدخول */}
-          <Button
-            variant="contained"
-            fullWidth
-            sx={{
-              backgroundColor: "#317B74",
-              borderRadius: "18px",
-              height: isSmDown ? "48px" : "56px",
-              fontSize: isSmDown ? "16px" : "18px",
-              fontWeight: 700,
-              textAlign: "center",
-              fontFamily: "Cairo",
-              letterSpacing: "0.3px",
-              "&:hover": { backgroundColor: "#2d6e69" },
-            }}
-          >
-            تسجيل الدخول
-          </Button>
-
-          {/* إنشاء حساب */}
-          <Typography
-            variant="body2"
-            align="center"
-            fontSize={isSmDown ? "15px" : "16px"}
-            fontWeight={500}
-            sx={{ fontFamily: "Cairo" }}
-          >
-            ليس لديك حساب؟{" "}
-            <Link
-              href="#"
-              fontWeight={700}
-              sx={{ fontFamily: "Cairo", color: "#0C6C6C", textDecoration: "none" }}
+            {/* إنشاء حساب */}
+            <Typography
+              variant="body2"
+              align="center"
+              fontSize={isSmDown ? "15px" : "16px"}
+              fontWeight={500}
+              sx={{ fontFamily: "Cairo" }}
             >
-              إنشاء حساب جديد
-            </Link>
-          </Typography>
-        </Stack>
+              ليس لديك حساب؟{" "}
+              <Link
+                component={RouterLink}
+                to="/register"
+                fontWeight={700}
+                sx={{ fontFamily: "Cairo", color: "#0C6C6C", textDecoration: "none" }}
+              >
+                إنشاء حساب جديد
+              </Link>
+            </Typography>
+          </Stack>
+        </Box>
       </Box>
     </Box>
   );

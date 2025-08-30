@@ -1,36 +1,36 @@
 // frontend/src/pages/ResetPasswordPage.jsx
 import React from "react";
 import {
-  Box,
-  Stack,
-  TextField,
-  Typography,
-  Button,
-  useMediaQuery,
-  useTheme,
+  Box, Stack, TextField, Typography, Button,
+  useMediaQuery, useTheme,
 } from "@mui/material";
+import { useLocation } from "react-router-dom";
 
 const ResetPasswordPage = () => {
   const theme = useTheme();
   const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
   const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
-
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
-
   const fieldH = isSmDown ? 40 : 48;
+
+  // لجلب توكن إعادة التعيين إن لزم (Laravel يحتاج token + email عادة)
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const token = params.get("token") || "";   // عدّل لو التوكن يأتي بطريقة مختلفة
+  const emailFromLink = params.get("email") || "";
 
   const filledInputSx = {
     "& .MuiFilledInput-root": {
       bgcolor: "#ECF1F6",
       borderRadius: "15px",
-      height: fieldH,        
-      padding: 0,            
+      height: fieldH,
+      p: 0,
     },
     "& .MuiFilledInput-input": {
-      textAlign: "center",   
-      padding: "0 16px",     
-      lineHeight: `${fieldH}px`, 
+      textAlign: "center",                 // ⬅️ سنترة النص والـ placeholder
+      padding: "0 16px",
+      lineHeight: `${fieldH}px`,
       fontFamily: "Cairo",
       fontSize: isSmDown ? "14px" : "16px",
       fontWeight: 500,
@@ -40,128 +40,78 @@ const ResetPasswordPage = () => {
     },
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    // لا تغيّر هذه الأسماء بدون تنسيق مع الباك-إند
+    const payload = {
+      token, // إن لم تحتاجوه احذفه
+      email: fd.get("email") || emailFromLink || "", // احتياطيًا
+      password: fd.get("password") || "",
+      password_confirmation: fd.get("password_confirmation") || "",
+    };
+    console.log("reset payload:", payload);
+    // TODO: نداء API الفعلي:
+    // await fetch("/api/reset-password", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) })
+    alert("تم إرسال بيانات التعيين (تجريبي).");
+  };
+
   return (
-    <Box
-      sx={{
-        width: "100vw",
-        minHeight: "100vh",
-        display: "flex",
-        fontFamily: "Cairo, sans-serif",
-        backgroundColor: "#f5f5f5",
-        overflow: "hidden",
-        flexDirection: { xs: "column", lg: "row-reverse" },
-        alignItems: { xs: "flex-start", lg: "center" },
-        justifyContent: { xs: "flex-start", md: "flex-start", lg: "center" },
-        px: { xs: 2, md: 3 },
-        gap: { xs: 0, lg: 4 },
-      }}
-    >
+    <Box sx={{
+      width: "100vw", minHeight: "100vh", display: "flex",
+      fontFamily: "Cairo, sans-serif", backgroundColor: "#f5f5f5", overflow: "hidden",
+      flexDirection: { xs: "column", lg: "row-reverse" },
+      alignItems: { xs: "flex-start", lg: "center" },
+      justifyContent: { xs: "flex-start", md: "flex-start", lg: "center" },
+      px: { xs: 2, md: 3 }, gap: { xs: 0, lg: 4 },
+    }}>
       {isMdDown && (
         <Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: 0 }}>
-          <Box
-            component="img"
-            src="/images/logo.png"
-            alt="Tadrab Logo"
-            sx={{ width: logoPx, height: logoPx, objectFit: "contain" }}
-          />
+          <Box component="img" src="/images/logo.png" alt="Tadrab Logo"
+               sx={{ width: logoPx, height: logoPx, objectFit: "contain" }} />
         </Box>
       )}
 
       {isLgUp && (
-        <Box
-          sx={{
-            width: 704,
-            height: 880,
-            backgroundColor: "#317B74",
-            borderRadius: "25px",
-            position: "relative",
-            overflow: "hidden",
-            flexShrink: 0,
-ml: { lg: "0px" }          }}
-        >
-          <Box
-            sx={{
-              position: "absolute",
-              inset: 0,
-              backgroundImage: "url('/images/labtob.png')",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              backgroundRepeat: "no-repeat",
-              zIndex: 1,
-            }}
-          />
-          <Box
-            component="img"
-            src="/images/Intersect.png"
-            alt=""
-            sx={{ position: "absolute", width: 426.62, height: 426.93, top: -107, left: 325, opacity: 0.1, zIndex: 2 }}
-          />
-          <Box
-            component="img"
-            src="/images/Union.png"
-            alt=""
-            sx={{ position: "absolute", width: 414.21, height: 498.15, bottom: 0, left: 217, opacity: 0.1, zIndex: 2 }}
-          />
-          <Box
-            sx={{
-              position: "absolute",
-              top: 64,
-              left: 180,
-              width: 420,
-              height: 120,
-              textAlign: "center",
-              color: "#fff",
-              zIndex: 3,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
+        <Box sx={{
+          width: 704, height: 880, backgroundColor: "#317B74", borderRadius: "25px",
+          position: "relative", overflow: "hidden", flexShrink: 0, ml: { lg: "0px" },
+        }}>
+          <Box sx={{
+            position: "absolute", inset: 0, backgroundImage: "url('/images/labtob.png')",
+            backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", zIndex: 1,
+          }} />
+          <Box component="img" src="/images/Intersect.png" alt=""
+               sx={{ position: "absolute", width: 426.62, height: 426.93, top: -107, left: 325, opacity: 0.1, zIndex: 2 }} />
+          <Box component="img" src="/images/Union.png" alt=""
+               sx={{ position: "absolute", width: 414.21, height: 498.15, bottom: 0, left: 217, opacity: 0.1, zIndex: 2 }} />
+          <Box sx={{
+            position: "absolute", top: 64, left: 180, width: 420, height: 120, textAlign: "center",
+            color: "#fff", zIndex: 3, display: "flex", flexDirection: "column",
+            justifyContent: "center", alignItems: "center",
+          }}>
             <Typography fontSize={24} fontWeight={900} sx={{ lineHeight: 1 }}>
               انطلق نحو النمو، مستقبلك يبدأ هنا
             </Typography>
             <Typography fontSize={24} fontWeight={900} mt={5} sx={{ lineHeight: 1 }}>
-              مع{" "}
-              <Box component="span" sx={{ color: "#F9A825", fontSize: 48, fontWeight: 900 }}>
-                تدرّب
-              </Box>
+              مع <Box component="span" sx={{ color: "#F9A825", fontSize: 48, fontWeight: 900 }}>تدرّب</Box>
             </Typography>
           </Box>
         </Box>
       )}
 
       {/* الشق الأيمن - الفورم */}
-      <Box
-        dir="rtl"
-        sx={{
-          width: "100%",
-          maxWidth: 536,
-          mx: { xs: "auto", lg: 0 },
-          pt: { xs: 0, md: 6, lg: 0 },
-          mt: { xs: 3, sm: 4, md: 0 },
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-        }}
-      >
-        {/* عنوان ونبذة */}
+      <Box dir="rtl" sx={{
+        width: "100%", maxWidth: 536, mx: { xs: "auto", lg: 0 },
+        pt: { xs: 0, md: 6, lg: 0 }, mt: { xs: 3, sm: 4, md: 0 },
+        display: "flex", flexDirection: "column", alignItems: "center",
+      }}>
         <Stack alignItems="center" spacing={0.5} mb={2}>
           {!isMdDown && (
-            <Box
-              component="img"
-              src="/images/logo.png"
-              alt="Tadrab Logo"
-              sx={{ width: logoPx, height: logoPx, objectFit: "contain", mb: 1 }}
-            />
+            <Box component="img" src="/images/logo.png" alt="Tadrab Logo"
+                 sx={{ width: logoPx, height: logoPx, objectFit: "contain", mb: 1 }} />
           )}
-          <Typography
-            fontSize={{ xs: 24, md: 28, lg: 30 }}
-            fontWeight={800}
-            color="#0C1629"
-            textAlign="center"
-            sx={{ whiteSpace: "nowrap" }}
-          >
+          <Typography fontSize={{ xs: 24, md: 28, lg: 30 }} fontWeight={800} color="#0C1629" textAlign="center">
             تعيين كلمة مرور جديدة
           </Typography>
           <Typography fontSize={{ xs: 12, lg: 13 }} color="#888" textAlign="center">
@@ -169,58 +119,67 @@ ml: { lg: "0px" }          }}
           </Typography>
         </Stack>
 
-    
-        <Box sx={{ height: { xs: 32, sm: 40, md: 32 } }} />
+        <Box component="form" onSubmit={handleSubmit} noValidate sx={{ width: "100%" }}>
+          <Stack spacing={0} width="100%">
+            {/* بريد اختياري (لو بيجي من الرابط خلّيه hidden أو احذفه إن ما لزم) */}
+            {emailFromLink && (
+              <input type="hidden" name="email" value={emailFromLink} />
+            )}
 
-        <Stack spacing={0} width="100%">
-          <Stack spacing={{ xs: 2, sm: 2.5, md: 2 }}>
-            <Typography color="#000000cc" sx={{ fontSize: isSmDown ? "14px" : "16px" }}>
-              كلمة المرور:
-            </Typography>
-            <TextField
-              type="password"
-              variant="filled"
-              placeholder="أدخل كلمة المرور"
+            {/* كلمة المرور */}
+            <Stack spacing={{ xs: 2, sm: 2.5, md: 2 }}>
+              <Typography color="#000000cc" sx={{ fontSize: isSmDown ? "14px" : "16px" }}>
+                كلمة المرور:
+              </Typography>
+              <TextField
+                name="password"                        // ⬅️ مهم
+                type="password"
+                variant="filled"
+                placeholder="أدخل كلمة المرور"
+                fullWidth
+                InputProps={{ disableUnderline: true }}
+                sx={filledInputSx}
+              />
+            </Stack>
+
+            <Box sx={{ height: { xs: 30, sm: 55, md: 55 } }} />
+
+            {/* تأكيد كلمة المرور */}
+            <Stack spacing={{ xs: 2, sm: 2.5, md: 2 }}>
+              <Typography color="#000000cc" sx={{ fontSize: isSmDown ? "14px" : "16px" }}>
+                تأكيد كلمة المرور:
+              </Typography>
+              <TextField
+                name="password_confirmation"           // ⬅️ مهم
+                type="password"
+                variant="filled"
+                placeholder="أدخل كلمة مرور جديدة"
+                fullWidth
+                InputProps={{ disableUnderline: true }}
+                sx={filledInputSx}
+              />
+            </Stack>
+
+            <Box sx={{ height: { xs: 28, sm: 32, md: 32 } }} />
+
+            <Button
+              type="submit"
+              variant="contained"
               fullWidth
-              InputProps={{ disableUnderline: true }}
-              sx={filledInputSx}
-            />
+              sx={{
+                backgroundColor: "#317B74",
+                borderRadius: "15px",
+                height: fieldH,
+                fontSize: isSmDown ? "14px" : "16px",
+                fontWeight: 600,
+                fontFamily: "Cairo",
+                "&:hover": { backgroundColor: "#2d6e69" },
+              }}
+            >
+              إعادة تعيين كلمة المرور
+            </Button>
           </Stack>
-
-          <Box sx={{ height: { xs: 30, sm: 55, md: 55 } }} />
-
-          <Stack spacing={{ xs: 2, sm: 2.5, md: 2 }}>
-            <Typography color="#000000cc" sx={{ fontSize: isSmDown ? "14px" : "16px" }}>
-              تأكيد كلمة المرور:
-            </Typography>
-            <TextField
-              type="password"
-              variant="filled"
-              placeholder="أدخل كلمة مرور جديدة"
-              fullWidth
-              InputProps={{ disableUnderline: true }}
-              sx={filledInputSx}
-            />
-          </Stack>
-
-          <Box sx={{ height: { xs: 28, sm: 32, md: 32 } }} />
-
-          <Button
-            variant="contained"
-            fullWidth
-            sx={{
-              backgroundColor: "#317B74",
-              borderRadius: "15px",
-              height: fieldH,
-              fontSize: isSmDown ? "14px" : "16px",
-              fontWeight: 600,
-              fontFamily: "Cairo",
-              "&:hover": { backgroundColor: "#2d6e69" },
-            }}
-          >
-            إعادة تعيين كلمة المرور
-          </Button>
-        </Stack>
+        </Box>
       </Box>
     </Box>
   );

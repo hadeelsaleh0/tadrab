@@ -3,14 +3,14 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import SignInPage from "./pages/SignInPage";
 import ForgetPassword from "./pages/ForgetPassword";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
-import VerifyCode from "./pages/VerifyCode"; // ✅ استدعاء صفحة الكود
+import VerifyCode from "./pages/VerifyCode"; 
 
 function App() {
   return (
     <Router>
       <Routes>
         {/* ✅ أول صفحة تظهر عند الدخول */}
-        <Route path="/" element={<SignInPage />} />
+        <Route path="/" element={<VerifyCode />} />
 
         {/* بقية الصفحات */}
         <Route path="/login" element={<SignInPage />} />
