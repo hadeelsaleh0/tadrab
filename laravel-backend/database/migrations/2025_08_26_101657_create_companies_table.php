@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('image', 255)->nullable();
             $table->string('phone', 45);
             $table->string('location', 100);
-            $table->string('commercial_registration_number', 45)->unique()->unique();
-            $table->foreignId('user_id')->constrained()->onUpdate('cascade')->onDelete('restrict')->unique;
+            $table->string('commercial_registration_number', 45)->unique();
+            $table->foreignId('user_id')->constrained()->onUpdate('cascade')->onDelete('restrict')->unique();
             $table->timestamps();
             $table->softDeletes();
          
