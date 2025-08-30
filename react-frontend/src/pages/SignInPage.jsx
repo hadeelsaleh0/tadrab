@@ -27,7 +27,6 @@ const SignInPage = () => {
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
   const fieldH = isSmDown ? 46 : 52;
 
-
   const filledInputSx = {
     "& .MuiFilledInput-root": {
       bgcolor: "#ECF1F6",
@@ -61,7 +60,7 @@ const SignInPage = () => {
     };
 
     try {
-      const res = await fetch("/api/login", {
+      const res = await fetch("http://127.0.0.1:8000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -395,3 +394,6 @@ const SignInPage = () => {
 };
 
 export default SignInPage;
+
+
+
