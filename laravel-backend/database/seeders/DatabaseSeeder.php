@@ -12,6 +12,7 @@ use App\Models\Evaluation;
 
 use App\Models\TrainingOpportunity;
 use App\Models\TrainingReport;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,39 +21,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        Company::truncate();                         
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-          $users = User::all();
+        User::factory(10)->create();
+        $users = User::all();
 
-            Company::factory(20)->make()->each(function($company) use ($users) {
-                $company->user_id = $users->random()->id; // عشوائي
-                $company->save();
-            });
-
-
-        Student::factory($users->count())->make()->each(function($student) use (&$users) {
-            $student->user_id = $users->pop()->id; 
-            $student->save();
-        });
-
-        $companies = Company::all(); 
-
-        TrainingOpportunity::factory(50)->make()->each(function($opportunity) use ($companies) {
-            $opportunity->company_id = $companies->random()->id; 
-            $opportunity->save();
-        });
-        $studentIds = Student::pluck('id')->toArray();
-
-        Application::factory(200)->make()->each(function($application) use ($studentIds) {
-            $application->student_id = fake()->randomElement($studentIds);
-            $application->save();
-});
-        Evaluation::factory(150)->create();
-        TrainingReport::factory(150)->create();
-
+      Company::factory($users->count())->make()->each(function($company) use (&$users) {
+            $company->user_id = $users->pop()->id;   
+            $company->save();
+     });
+    
+    foreach ($users as $user) {
+    Student::factory()->create([
+        'user_id' => $user->id,
+    ]);
+}
     }
 }

@@ -12,7 +12,7 @@ class Student extends Model
     use HasFactory;
     use SoftDeletes;
      protected $fillable = [
-        'university_id_number',
+         'university_id_number',
         'user_id',
         'major',
         'faculty',
