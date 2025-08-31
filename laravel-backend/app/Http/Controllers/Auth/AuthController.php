@@ -16,8 +16,9 @@ class AuthController extends Controller
 ]);
 
     $credentials = $request->only('email', 'password');
+$remember = $request->boolean('remember', false);
 
-    if (!Auth::attempt($credentials)) {
+    if (!Auth::attempt($credentials, $remember)) {
         return response()->json([
             'status' => 'error',
             'message' => 'بيانات الدخول غير صحيحة'
