@@ -10,13 +10,13 @@ function App() {
     <Router>
       <Routes>
         {/* ✅ أول صفحة تظهر عند الدخول */}
-        <Route path="/" element={<SignInPage/>} />
+        <Route path="/" element={<SignInPage />} />
 
         {/* بقية الصفحات */}
-  <Route path="/login" element={<SignInPage />} />
-  <Route path="/forget-password" element={<ForgetPassword />} />
-  <Route path="/verify-code" element={<VerifyCode />} />
-  <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/login" element={<SignInPage />} />
+        <Route path="/forget-password" element={<ForgetPassword />} />
+        <Route path="/verify-code" element={<VerifyCode />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Routes>
     </Router>
   );
