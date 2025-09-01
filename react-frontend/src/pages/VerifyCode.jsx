@@ -87,7 +87,7 @@ const VerifyCodePage = () => {
   };
 
   //  بدون fetch: تجهيز payload + إطلاق Events للاستماع لاحقًا من الباك/التكامل
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSuccessMsg("");
     setServerError("");
@@ -98,17 +98,27 @@ const VerifyCodePage = () => {
       return;
     }
 
-    const payload = { code, email };
-    // Event يمكن للباك/التكامل الاستماع له لاحقًا
-    window.dispatchEvent(new CustomEvent("tadrab:verify-code", { detail: payload }));
-    console.log("tadrab:verify-code", payload);
-
-    // بعد التحقق الناجح، الانتقال لصفحة إعادة تعيين كلمة المرور
-    // يمكنك تمرير التوكن والبريد عبر الرابط
-    setSuccessMsg("تم التحقق بنجاح، سيتم تحويلك...");
-    setTimeout(() => {
-      navigate(`/reset-password?email=${encodeURIComponent(email)}&token=${encodeURIComponent(code)}`);
-    }, 1200);
+    // عكس الكود قبل الإرسال ليطابق ترتيب الكود في الإيميل
+    const reversedCode = code.split("").reverse().join("");
+    const payload = { code: reversedCode, email };
+    try {
+      const res = await fetch("http://localhost:8000/api/verify-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSuccessMsg("تم التحقق بنجاح، سيتم تحويلك...");
+        setTimeout(() => {
+          navigate(`/reset-password?email=${encodeURIComponent(email)}&code=${encodeURIComponent(reversedCode)}`);
+        }, 1200);
+      } else {
+        setServerError(data.message || "الكود غير صحيح. حاول مرة أخرى.");
+      }
+    } catch (err) {
+      setServerError("حدث خطأ أثناء التحقق. حاول لاحقًا.");
+    }
   };
 
   const handleResend = () => {

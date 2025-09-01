@@ -10,22 +10,21 @@ use App\Models\User;
 
 class ForgotPasswordController extends Controller
 {
-    // إرسال كود التحقق
     public function sendCode(Request $request)
     {
+        $email = $request->input('email');
+        $request->merge(['email' => $email]);
         $request->validate(['email' => 'required|email|exists:users,email']);
         $code = rand(100000, 999999);
-        Cache::put('reset_code_' . $request->email, $code, now()->addMinutes(10));
+        Cache::put('reset_code_' . $email, $code, now()->addMinutes(10));
 
-        // إرسال الكود على الإيميل (بسيط)
-        Mail::raw("رمز التحقق لإعادة تعيين كلمة المرور: $code", function($msg) use ($request) {
-            $msg->to($request->email)->subject('رمز التحقق');
+        Mail::raw("رمز التحقق لإعادة تعيين كلمة المرور: $code", function($msg) use ($email) {
+            $msg->to($email)->subject('رمز التحقق');
         });
 
         return response()->json(['message' => 'تم إرسال الكود إلى بريدك الإلكتروني']);
     }
 
-    // التحقق من الكود
     public function verifyCode(Request $request)
     {
         $request->validate([
@@ -34,13 +33,11 @@ class ForgotPasswordController extends Controller
         ]);
         $savedCode = Cache::get('reset_code_' . $request->email);
         if ($savedCode && $request->code == $savedCode) {
-            // يمكن السماح بالانتقال لصفحة تعيين كلمة المرور
             return response()->json(['message' => 'كود صحيح']);
         }
         return response()->json(['message' => 'الكود غير صحيح'], 422);
     }
 
-    // تعيين كلمة مرور جديدة
     public function resetPassword(Request $request)
     {
         $request->validate([

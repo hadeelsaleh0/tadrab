@@ -104,13 +104,66 @@ const ForgetPassword = () => {
     },
   };
 
-  const handleSubmit = (e) => {
+  const [serverError, setServerError] = React.useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setServerError("");
     const fd = new FormData(e.currentTarget);
+
     const email = (fd.get("email") || "").toString();
-    // هنا يمكنكِ إضافة نداء API الفعلي إذا أردتِ
-    // await fetch(...)
-    navigate("/verify-code?email=" + encodeURIComponent(email));
+    console.log("EMAIL SENT:", email);
+
+    // Send request to backend
+    const res = await fetch("/api/forgot-password", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    // Log status and response for debugging
+    const responseText = await res.clone().text();
+    console.log("[FORGOT] status:", res.status);
+    console.log("[FORGOT] response:", responseText);
+
+    // تحقق أن الاستجابة JSON وليست HTML
+    let isJson = false;
+    let data = null;
+    try {
+      data = JSON.parse(responseText);
+      isJson = true;
+    } catch {
+      isJson = false;
+    }
+
+    if (res.ok && isJson) {
+      // Success: go to verify-code page
+      navigate("/verify-code?email=" + encodeURIComponent(email));
+    } else {
+      // Handle error (show message to user)
+      if (isJson) {
+        // إذا كان هناك رسالة خطأ في errors.email
+        if (data && data.errors && data.errors.email && data.errors.email.length > 0) {
+          // ترجمة رسائل الخطأ الشائعة للغة العربية
+          let msg = data.errors.email[0];
+          if (msg === "The selected email is invalid.") {
+            msg = "البريد الإلكتروني غير صحيح";
+          } else if (msg === "The email field must be a valid email address.") {
+            msg = "يرجى إدخال بريد إلكتروني صحيح";
+          }
+          setServerError(msg);
+        } else if (data.message) {
+          setServerError(data.message);
+        } else {
+          setServerError("فشل إرسال الكود. تأكد من صحة البريد الإلكتروني وحاول مرة أخرى.");
+        }
+      } else {
+        setServerError("فشل إرسال الكود. هناك مشكلة في الاتصال بالسيرفر أو إعدادات الشبكة.");
+      }
+    }
   };
 
   return (
@@ -179,6 +232,11 @@ const ForgetPassword = () => {
 
         
         <Box component="form" onSubmit={handleSubmit} noValidate sx={{ width: "100%" }}>
+          {serverError && (
+            <Box sx={{ mb: 2 }}>
+              <Typography color="error" fontWeight={600} fontSize={15} sx={{ textAlign: "right", direction: "rtl" }}>{serverError}</Typography>
+            </Box>
+          )}
           <Stack spacing={4} sx={{ width: "100%" }}>
             <Stack spacing={1.5}>
               <Typography

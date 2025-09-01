@@ -41,24 +41,48 @@ const ResetPasswordPage = () => {
     },
   };
 
+  // حالة لرسالة الخطأ
+  const [error, setError] = React.useState("");
+  const [success, setSuccess] = React.useState("");
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSuccess("");
     const fd = new FormData(e.currentTarget);
-    // لا تغيّر هذه الأسماء بدون تنسيق مع الباك-إند
-    const payload = {
-      token, // إن لم تحتاجوه احذفه
-      email: fd.get("email") || emailFromLink || "", // احتياطيًا
-      password: fd.get("password") || "",
-      password_confirmation: fd.get("password_confirmation") || "",
-    };
-    console.log("reset payload:", payload);
-    // TODO: نداء API الفعلي:
-    // await fetch("/api/reset-password", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) })
-    // بعد النجاح:
-    alert("تم تغيير كلمة المرور بنجاح! سيتم تحويلك لتسجيل الدخول.");
-    setTimeout(() => {
-      navigate("/login");
-    }, 1200);
+    const password = fd.get("password") || "";
+    const password_confirmation = fd.get("password_confirmation") || "";
+    const email = fd.get("email") || emailFromLink || "";
+    const code = params.get("code") || "";
+
+    if (password.length < 8) {
+      setError("كلمة المرور يجب أن تكون 8 أحرف أو أكثر");
+      return;
+    }
+    if (password !== password_confirmation) {
+      setError("كلمتا المرور غير متطابقتين");
+      return;
+    }
+
+    const payload = { email, code, password, password_confirmation };
+    // إرسال الطلب إلى الباكند
+    const res = await fetch("/api/reset-password", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      setSuccess("تم تغيير كلمة المرور بنجاح! سيتم تحويلك لتسجيل الدخول.");
+      setTimeout(() => {
+        navigate("/login");
+      }, 1200);
+    } else {
+      const data = await res.json();
+      setError(data.message || "فشل تغيير كلمة المرور. تأكد من صحة البيانات.");
+    }
   };
 
   return (
@@ -126,6 +150,12 @@ const ResetPasswordPage = () => {
 
         <Box component="form" onSubmit={handleSubmit} noValidate sx={{ width: "100%" }}>
           <Stack spacing={0} width="100%">
+            {error && (
+              <Typography color="error" fontWeight={600} fontSize={15} sx={{ textAlign: "right", direction: "rtl", mb: 1 }}>{error}</Typography>
+            )}
+            {success && (
+              <Typography color="primary" fontWeight={600} fontSize={15} sx={{ textAlign: "right", direction: "rtl", mb: 1 }}>{success}</Typography>
+            )}
             {/* بريد اختياري (لو بيجي من الرابط خلّيه hidden أو احذفه إن ما لزم) */}
             {emailFromLink && (
               <input type="hidden" name="email" value={emailFromLink} />
@@ -137,7 +167,7 @@ const ResetPasswordPage = () => {
                 كلمة المرور:
               </Typography>
               <TextField
-                name="password"                        // ⬅️ مهم
+                name="password"
                 type="password"
                 variant="filled"
                 placeholder="أدخل كلمة المرور"
@@ -155,7 +185,7 @@ const ResetPasswordPage = () => {
                 تأكيد كلمة المرور:
               </Typography>
               <TextField
-                name="password_confirmation"           // ⬅️ مهم
+                name="password_confirmation"
                 type="password"
                 variant="filled"
                 placeholder="أدخل كلمة مرور جديدة"
