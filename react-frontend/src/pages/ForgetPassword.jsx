@@ -1,6 +1,6 @@
 // frontend/src/pages/ForgetPassword.jsx
 import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 import {
   Box,
   Stack,
@@ -11,20 +11,28 @@ import {
   useTheme,
   useMediaQuery,
 } from "@mui/material";
-import { Link as RouterLink } from "react-router-dom";
+
+const XS_LABEL_TO_FIELD = 1;       
+const XS_FIELD_TO_BUTTON = 2;      
+const XS_BUTTON_TO_FOOTER = 1;     
+
+const MD_LABEL_TO_FIELD = 1.5;      
+const MD_FIELD_TO_BUTTON = 4;
+const MD_BUTTON_TO_FOOTER = 1;
 
 const LeftPromoPanel = () => (
   <Box
     sx={{
-      display: { xs: "none", md: "none", lg: "block" },
+      display: { xs: "none", md: "block" },
       width: 704,
       height: 880,
       backgroundColor: "#317B74",
       borderRadius: "25px",
-      ml: { lg: "60px" },
       position: "relative",
       overflow: "hidden",
-      flexShrink: 0,
+      boxSizing: "border-box",
+      mr: "32px",
+      minWidth: 0,
     }}
   >
     <Box
@@ -41,12 +49,21 @@ const LeftPromoPanel = () => (
     <Box component="img" src="/images/Intersect.png" alt=""
       sx={{ position:"absolute", width:426.62, height:426.93, top:-107, left:325, opacity:.1, zIndex:2 }}/>
     <Box component="img" src="/images/Union.png" alt=""
-      sx={{ position:"absolute", width:414.21, height:498.15, bottom:0, left:217, opacity:.1, zIndex:2 }}/>
+      sx={{ position:"absolute", width:414.21, height:498.15, top:415, left:217, opacity:.1, zIndex:2 }}/>
     <Box
       sx={{
-        position: "absolute", top: 64, left: 180, width: 420, height: 120,
-        textAlign: "center", color: "#fff", zIndex: 3, display: "flex",
-        flexDirection: "column", justifyContent: "center", alignItems: "center",
+        position: "absolute",
+        top: 64,
+        left: 180,
+        width: 420,
+        height: 120,
+        textAlign: "center",
+        color: "#fff",
+        zIndex: 3,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
       }}
     >
       <Typography fontSize={24} fontWeight={900} sx={{ lineHeight: 1 }}>
@@ -68,39 +85,29 @@ const ForgetPassword = () => {
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
   const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
 
+
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
-  const mobileHugeLogoPx = 320;
-  const MOBILE_CONTENT_OFFSET = mobileHugeLogoPx + 80;
-
-
   const fieldH = isSmDown ? 46 : 52;
 
 
-  const rtlFieldSx = {
-    // خلفية والكبسولة
-    "& .MuiInputBase-root": {
-      backgroundColor: "#ECF1F6",
+  const filledInputSx = {
+    "& .MuiFilledInput-root": {
+      bgcolor: "#ECF1F6",
       borderRadius: "15px",
       height: fieldH,
       p: 0,
     },
-   
-    "& .MuiOutlinedInput-notchedOutline": { border: "none" },
-    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": { borderBottom: "none" },
-
-  
-    "& .MuiInputBase-input": {
+    "& .MuiFilledInput-input": {
+      textAlign: "right",
       padding: "0 16px",
-      height: fieldH,
       lineHeight: `${fieldH}px`,
       fontFamily: "Cairo",
-      fontSize: isSmDown ? 15 : 16,
+      fontSize: isSmDown ? "15px" : "16px",
       fontWeight: 500,
-      direction: "rtl",
-      textAlign: "right !important",                
     },
-    "& .MuiInputBase-input::placeholder": {
-      textAlign: "right !important",                
+    "& .MuiFilledInput-input::placeholder": { textAlign: "right" },
+    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
+      borderBottom: "none",
     },
   };
 
@@ -108,123 +115,146 @@ const ForgetPassword = () => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const email = (fd.get("email") || "").toString();
-    // هنا يمكنكِ إضافة نداء API الفعلي إذا أردتِ
-    // await fetch(...)
     navigate("/verify-code?email=" + encodeURIComponent(email));
   };
 
   return (
     <Box
       sx={{
-        bgcolor: "#f5f5f5",
-        minHeight: "100dvh",
+        width: "100vw",
+        minHeight: "100vh",
         display: "flex",
-        flexDirection: { xs: "column", lg: "row-reverse" },
-        alignItems: { xs: "flex-start", lg: "center" },
-        justifyContent: { xs: "flex-start", lg: "center" },
-        gap: { xs: 0, lg: 4 },
+        flexDirection: isMdDown ? "column" : "row-reverse",
         fontFamily: "Cairo, sans-serif",
         overflow: "hidden",
-        position: "relative",
+        alignItems: "center",
+        justifyContent: isSmDown ? "flex-start" : "center",
+        backgroundColor: "#f5f5f5",
+        boxSizing: "border-box",
+        px: { xs: 2, md: 0 },
       }}
     >
-     
+      
       {isMdDown && (
-        <Box
-          sx={{
-            position: "fixed",
-            top: "calc(env(safe-area-inset-top) + 8px)",
-            left: "50%",
-            transform: "translateX(-50%)",
-            zIndex: 10,
-            pointerEvents: "none",
-          }}
-        >
-          <Box component="img" src="/images/logo.png" alt="Tadrab Logo"
-               sx={{ width: mobileHugeLogoPx, height: mobileHugeLogoPx, objectFit: "contain" }}/>
+        <Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: 0 }}>
+          <Box
+            component="img"
+            src="/images/logo.png"
+            alt="Tadrab Logo"
+            sx={{ width: logoPx, height: logoPx, objectFit: "contain" }}
+          />
         </Box>
       )}
 
-      <LeftPromoPanel />
+   
+      {!isMdDown && <LeftPromoPanel />}
 
-      {/* المحتوى الرئيسي */}
+      
       <Box
         dir="rtl"
         sx={{
-          width: { xs: 343, md: "100%" },
-          maxWidth: { xs: 343, md: 536 },
-          mx: "auto",
-          mt: { xs: `${MOBILE_CONTENT_OFFSET}px`, md: 0 },
+          width: isSmDown ? "100%" : isMdDown ? "90vw" : "536px",
+          backgroundColor: "transparent",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: { xs: "32px", md: 3 },
+          position: "relative",
+          ml: isMdDown ? 0 : "32px",
+          mt: { xs: 3, sm: 4, md: 0 },
+          mb: isMdDown ? 3 : 0,
         }}
       >
-        {/* العنوان */}
-        <Stack alignItems="center" spacing={2} sx={{ width: "100%" }}>
+      
+        <Stack alignItems="center" spacing={1.5} mb={2} mt={0}>
           {!isMdDown && (
-            <Box component="img" src="/images/logo.png" alt="Tadrab Logo"
-                 sx={{ width: logoPx, height: logoPx, objectFit: "contain" }}/>
+            <img
+              src="/images/logo.png"
+              alt="Tadrab Logo"
+              style={{ width: `${logoPx}px`, height: `${logoPx}px`, objectFit: "contain" }}
+            />
           )}
-          <Typography fontSize={{ xs: 26, md: 30, lg: 32 }} fontWeight={800} color="#0C1629"
-            sx={{ textAlign: "right", width: "100%" }}>
+          <Typography
+            fontSize={isSmDown ? "28px" : isMdDown ? "34px" : "42px"}
+            fontWeight={800}
+            color="#0C1629"
+            textAlign="center"
+            sx={{ fontFamily: "Cairo" }}
+          >
             هل نسيت كلمة المرور؟
           </Typography>
-          <Typography fontSize={{ xs: 12, lg: 13 }} color="#888" fontWeight={400}
-            sx={{ textAlign: "right", width: "100%" }}>
+          <Typography
+            fontSize={{ xs: 12, md: 13 }}
+            color="#888"
+            fontWeight={400}
+            sx={{ textAlign: "center" }}
+          >
             لا تقلق، سنرسل لك تعليمات إعادة التعيين
           </Typography>
         </Stack>
 
-        
-        <Box component="form" onSubmit={handleSubmit} noValidate sx={{ width: "100%" }}>
-          <Stack spacing={4} sx={{ width: "100%" }}>
-            <Stack spacing={1.5}>
+        {/* الفورم */}
+        <Box component="form" onSubmit={handleSubmit} noValidate width="100%">
+          <Stack spacing={{ xs: XS_FIELD_TO_BUTTON, md: MD_FIELD_TO_BUTTON }} width="100%">
+            {/* مجموعة البريد */}
+            <Stack spacing={{ xs: XS_LABEL_TO_FIELD, md: MD_LABEL_TO_FIELD }}>
               <Typography
                 color="#000000cc"
-                sx={{ fontFamily: "Cairo", fontSize: isSmDown ? 16 : 18, textAlign: "right", width: "100%" }}
+                sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px", textAlign: "right", width: "100%" }}
               >
                 البريد الإلكتروني:
               </Typography>
-
-             
               <TextField
                 name="email"
                 type="email"
-                variant="filled"                   
+                variant="filled"
                 placeholder="أدخل بريدك الإلكتروني هنا"
                 autoComplete="email"
                 required
                 fullWidth
                 InputProps={{ disableUnderline: true }}
                 inputProps={{ dir: "rtl" }}
-                sx={rtlFieldSx}
+                sx={filledInputSx}
               />
             </Stack>
 
+            {/* زر الإرسال */}
             <Button
               type="submit"
-              fullWidth
               variant="contained"
+              fullWidth
               sx={{
-                bgcolor: "#317B74",
-                borderRadius: "15px",
-                height: fieldH,
+                backgroundColor: "#317B74",
+                borderRadius: "18px",
+                height: isSmDown ? "48px" : "56px",
+                fontSize: isSmDown ? "16px" : "18px",
                 fontWeight: 700,
-                fontSize: isSmDown ? 16 : 18,
+                textAlign: "center",
                 fontFamily: "Cairo",
                 letterSpacing: "0.3px",
-                "&:hover": { bgcolor: "#2d6e69" },
+                "&:hover": { backgroundColor: "#2d6e69" },
               }}
             >
               إرسال
             </Button>
 
-            <Typography align="center" fontSize={13} sx={{ color: "#888", mt: -1, fontFamily: "Cairo" }}>
+            <Typography
+              variant="body2"
+              align="center"
+              fontSize={isSmDown ? "15px" : "16px"}
+              fontWeight={500}
+              sx={{
+                color: "#0C1629",
+                mt: { xs: XS_BUTTON_TO_FOOTER, md: MD_BUTTON_TO_FOOTER },
+                fontFamily: "Cairo",
+              }}
+            >
               هل تذكرت كلمة المرور؟{" "}
-              <Link component={RouterLink} to="/login" underline="none"
-                    sx={{ color: "#317B74", fontWeight: 600, fontFamily: "Cairo" }}>
+              <Link
+                component={RouterLink}
+                to="/login"
+                fontWeight={700}
+                sx={{ fontFamily: "Cairo", color: "#0C6C6C", textDecoration: "none" }}
+              >
                 تسجيل الدخول
               </Link>
             </Typography>
