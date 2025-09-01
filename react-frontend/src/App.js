@@ -13,10 +13,10 @@ function App() {
         <Route path="/" element={<SignInPage/>} />
 
         {/* بقية الصفحات */}
-        <Route path="/login" element={<VerifyCode />} />
-        <Route path="/forget-password" element={<ForgetPassword />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/verify-code" element={<VerifyCode />} />
+  <Route path="/login" element={<SignInPage />} />
+  <Route path="/forget-password" element={<ForgetPassword />} />
+  <Route path="/verify-code" element={<VerifyCode />} />
+  <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Routes>
     </Router>
   );

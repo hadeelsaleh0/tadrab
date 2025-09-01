@@ -341,7 +341,7 @@ const SignInPage = () => {
 
               <Link
                 component={RouterLink}
-                to="/forgot-password"
+                to="/forget-password"
                 sx={{ fontFamily: "Cairo", fontWeight: 600, fontSize: "12px", color: "#D32F2F", textDecoration: "none" }}
               >
                 هل نسيت كلمة المرور؟

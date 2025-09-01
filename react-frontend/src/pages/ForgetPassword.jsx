@@ -1,5 +1,6 @@
 // frontend/src/pages/ForgetPassword.jsx
 import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Box,
   Stack,
@@ -60,6 +61,7 @@ const LeftPromoPanel = () => (
 
 const ForgetPassword = () => {
   useEffect(() => { document.title = "ForgetPassword"; }, []);
+  const navigate = useNavigate();
 
   const theme = useTheme();
   const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
@@ -104,8 +106,11 @@ const ForgetPassword = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-  
-    alert("تم إرسال تعليمات إعادة التعيين إلى بريدك (تجريبي).");
+    const fd = new FormData(e.currentTarget);
+    const email = (fd.get("email") || "").toString();
+    // هنا يمكنكِ إضافة نداء API الفعلي إذا أردتِ
+    // await fetch(...)
+    navigate("/verify-code?email=" + encodeURIComponent(email));
   };
 
   return (

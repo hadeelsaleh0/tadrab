@@ -3,7 +3,7 @@ import React, { useMemo, useEffect, useState } from "react";
 import { Box, Stack, Typography, Button, TextField, Link, Alert } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const VerifyCodePage = () => {
   const theme = useTheme();
@@ -13,6 +13,7 @@ const VerifyCodePage = () => {
 
   // ثبّت الطول على 6 (عدّل عند الحاجة)
   const CODE_LENGTH = 6;
+  const navigate = useNavigate();
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
 
   // ريفرنِسات الخانات
@@ -102,7 +103,12 @@ const VerifyCodePage = () => {
     window.dispatchEvent(new CustomEvent("tadrab:verify-code", { detail: payload }));
     console.log("tadrab:verify-code", payload);
 
-    setSuccessMsg("تم تجهيز بيانات التحقق (جاهزة للإرسال للسيرفر).");
+    // بعد التحقق الناجح، الانتقال لصفحة إعادة تعيين كلمة المرور
+    // يمكنك تمرير التوكن والبريد عبر الرابط
+    setSuccessMsg("تم التحقق بنجاح، سيتم تحويلك...");
+    setTimeout(() => {
+      navigate(`/reset-password?email=${encodeURIComponent(email)}&token=${encodeURIComponent(code)}`);
+    }, 1200);
   };
 
   const handleResend = () => {

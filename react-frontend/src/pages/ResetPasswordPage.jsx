@@ -4,7 +4,7 @@ import {
   Box, Stack, TextField, Typography, Button,
   useMediaQuery, useTheme,
 } from "@mui/material";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const ResetPasswordPage = () => {
   const theme = useTheme();
@@ -16,6 +16,7 @@ const ResetPasswordPage = () => {
 
   // لجلب توكن إعادة التعيين إن لزم (Laravel يحتاج token + email عادة)
   const { search } = useLocation();
+  const navigate = useNavigate();
   const params = new URLSearchParams(search);
   const token = params.get("token") || "";   // عدّل لو التوكن يأتي بطريقة مختلفة
   const emailFromLink = params.get("email") || "";
@@ -53,7 +54,11 @@ const ResetPasswordPage = () => {
     console.log("reset payload:", payload);
     // TODO: نداء API الفعلي:
     // await fetch("/api/reset-password", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) })
-    alert("تم إرسال بيانات التعيين (تجريبي).");
+    // بعد النجاح:
+    alert("تم تغيير كلمة المرور بنجاح! سيتم تحويلك لتسجيل الدخول.");
+    setTimeout(() => {
+      navigate("/login");
+    }, 1200);
   };
 
   return (
