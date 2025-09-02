@@ -4,6 +4,9 @@ import SignInPage from "./pages/SignInPage";
 import ForgetPassword from "./pages/ForgetPassword";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import VerifyCode from "./pages/VerifyCode"; 
+import RegisterPage from "./pages/RegisterPage";
+import StudentForm from "./pages/StudentForm";  
+import CompanyForm from "./pages/CompanyForm";  
 
 function App() {
   return (
@@ -17,6 +20,13 @@ function App() {
         <Route path="/forget-password" element={<ForgetPassword />} />
         <Route path="/verify-code" element={<VerifyCode />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+        
+         {/* صفحات التسجيل */}
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/student-form" element={<StudentForm />} />   
+        <Route path="/company-form" element={<CompanyForm />} /> 
+
       </Routes>
     </Router>
   );
