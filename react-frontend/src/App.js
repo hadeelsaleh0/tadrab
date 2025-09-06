@@ -13,7 +13,7 @@ function App() {
     <Router>
       <Routes>
         {/* ✅ أول صفحة تظهر عند الدخول */}
-        <Route path="/" element={<SignInPage />} />
+        <Route path="/" element={<RegisterPage />} />
 
         {/* بقية الصفحات */}
         <Route path="/login" element={<SignInPage />} />
