@@ -8,20 +8,15 @@ import {
   Button,
   InputAdornment,
   IconButton,
+  FormControl,
+  FormHelperText,
 } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 
 export default function StudentForm({ role, isSmDown, isMdDown }) {
   const [showPassword, setShowPassword] = useState(false);
-  const [businessField, setBusinessField] = useState(""); 
-  const [address, setAddress] = useState(""); 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    studentId: "",
-  });
-  const [errors, setErrors] = useState({});
+  const [businessField, setBusinessField] = useState("");
+  const [address, setAddress] = useState("");
 
   // الحقول الأساسية
   const fields = [
@@ -43,46 +38,49 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
       placeholder: "أدخل كلمة المرور",
       type: "password",
     },
-    {
-      key: "studentId",
-      label: "رقم التسجيل التجاري :",
-      placeholder: "أدخل التسجيل التجاري",
-      type: "text",
-    },
   ];
 
-  // تحديث القيم
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    studentId: "",
+    phone: "",
+    image: null,
+    description: "",
+  });
+
+  const [errors, setErrors] = useState({});
+
   const handleChange = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
-  // التحقق
   const validate = () => {
     let newErrors = {};
     if (!formData.name.trim()) newErrors.name = "قم بتعبئة الحقل";
     if (!formData.email.trim()) newErrors.email = "قم بتعبئة الحقل";
     if (!formData.password.trim()) newErrors.password = "قم بتعبئة الحقل";
-    if (!formData.studentId.trim())
-      newErrors.studentId = "قم بتعبئة الحقل";
-    if (!address) newErrors.address = "قم بتعبئة الحقل";
-    if (!businessField) newErrors.businessField = "قم بتعبئة الحقل";
+    if (!formData.phone.trim()) newErrors.phone = "قم بتعبئة الحقل";
+    if (!address.trim()) newErrors.address = "قم بتعبئة الحقل";
+    if (!businessField.trim()) newErrors.businessField = "قم بتعبئة الحقل";
+    if (!formData.description.trim()) newErrors.description = "قم بتعبئة الحقل";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  // إرسال
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validate()) {
-      alert("تم الحفظ بنجاح ");
-      console.log("بيانات الطالب:", { ...formData, address, businessField });
+      alert("تم الحفظ بنجاح");
+      console.log("بيانات الشركة:", { ...formData, address, businessField });
     }
   };
 
-  const renderField = ({ key, label, placeholder, type }, idx) => (
+  const renderField = ({ key, label, placeholder, type }) => (
     <Box
-      key={idx}
+      key={key}
       sx={{
         width: "100%",
         mb: isSmDown ? 1 : 1.5,
@@ -100,6 +98,7 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
           color: "gray",
           mb: 0.5,
           px: 1,
+          mt: -1.5,
           direction: "rtl",
         }}
       >
@@ -107,30 +106,30 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
       </Typography>
 
       <TextField
-
-      
-       InputProps={{
+        InputProps={{
           endAdornment:
             type === "password" ? (
-              <InputAdornment position="start">
+              <InputAdornment position="end">
                 <IconButton
                   onClick={() => setShowPassword((prev) => !prev)}
-                  edge="start"
+                  edge="end"
                   size="small"
+                  aria-label={
+                    showPassword ? "اخفاء كلمة المرور" : "اظهار كلمة المرور"
+                  }
                 >
                   {showPassword ? <Visibility /> : <VisibilityOff />}
                 </IconButton>
               </InputAdornment>
             ) : null,
         }}
-      inputProps={{ 
-        dir: "ltr", 
-        style: { 
-          textAlign: "right",
-          ...(type === "password" && { paddingRight: "25px" }) //  الشرط
-        } 
-      }}
-
+        inputProps={{
+          dir: "ltr",
+          style: {
+            textAlign: "right",
+            ...(type === "password" ? { paddingRight: 25 } : {}),
+          },
+        }}
         fullWidth
         size="small"
         type={type === "password" && showPassword ? "text" : type}
@@ -146,7 +145,7 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
           background: "#ECF1F6",
           "& .MuiOutlinedInput-root": {
             borderRadius: "12px",
-            paddingTop: isSmDown ? "8px" : "10px",
+            paddingTop: isSmDown ? "8px" : "5px",
             paddingRight: type === "password" ? "0px" : "14px",
             paddingLeft: "14px",
             fontSize: isSmDown ? "14px" : "15px",
@@ -154,22 +153,6 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
           },
           "& .MuiOutlinedInput-notchedOutline": {
             borderColor: "#f1f1f1",
-          },
-          // إلغاء الأيقونة الأصلية تبعت المتصفح
-          "& input[type=password]::-ms-reveal": { display: "none" },
-          "& input[type=password]::-ms-clear": { display: "none" },
-          "& input[type=password]::-webkit-credentials-auto-fill-button": {
-            display: "none",
-          },
-          "& input[type=password]::-webkit-clear-button": { display: "none" },
-          "& input[type=password]::-webkit-inner-spin-button": {
-            display: "none",
-          },
-          "& input[type=password]::-webkit-password-toggle": {
-            display: "none",
-          },
-          "& input[type=password]::-webkit-textfield-decoration-container": {
-            display: "none",
           },
         }}
       />
@@ -183,166 +166,348 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
       {/* الحقول الأساسية */}
       {fields.map(renderField)}
 
+      {/* رقم الهاتف + التسجيل التجاري */}
+      <Box sx={{ display: "flex", gap: 2, width: "425px", mr: 0, mt: 2.8 }}>
+        <Box sx={{ flex: 0.5 }}>
+          <Typography
+            sx={{
+              fontFamily: "Cairo, sans-serif",
+              fontWeight: 500,
+              fontSize: "16px",
+              textAlign: "right",
+              color: "gray",
+              mb: 0.5,
+              px: 0.5,
+            }}
+          >
+            رقم الهاتف:
+          </Typography>
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="أدخل رقم الهاتف"
+            value={formData.phone}
+            onChange={(e) => handleChange("phone", e.target.value)}
+            error={!!errors.phone}
+            helperText={errors.phone}
+            sx={{
+              width: "100%",
+              height: isSmDown ? 40 : 30,
+              borderRadius: "12px",
+              background: "#ECF1F6",
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "12px",
+                paddingTop: isSmDown ? "8px" : "2px",
+                paddingLeft: "14px",
+                fontSize: isSmDown ? "14px" : "15px",
+                background: "#ECF1F6",
+                height: "40px",
+              },
+              "& .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#f1f1f1",
+              },
+            }}
+          />
+        </Box>
+
+        <Box sx={{ flex: 0.5 }}>
+          <Typography
+            sx={{
+              fontFamily: "Cairo, sans-serif",
+              fontWeight: 500,
+              fontSize: "16px",
+              textAlign: "right",
+              color: "gray",
+              mb: 0.5,
+              px: 0.5,
+            }}
+          >
+            رقم التسجيل التجاري:
+          </Typography>
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="أدخل التسجيل التجاري"
+            value={formData.studentId}
+            onChange={(e) => handleChange("studentId", e.target.value)}
+            error={!!errors.studentId}
+            sx={{
+              width: "100%",
+              height: isSmDown ? 40 : 30,
+              borderRadius: "12px",
+              background: "#ECF1F6",
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "12px",
+                paddingTop: isSmDown ? "8px" : "2px",
+                paddingLeft: "14px",
+                fontSize: isSmDown ? "14px" : "15px",
+                background: "#ECF1F6",
+                height: "40px",
+              },
+              "& .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#f1f1f1",
+              },
+            }}
+          />
+        </Box>
+      </Box>
+
+      {/* الصورة + الوصف */}
+      <Box sx={{ display: "flex", gap: 2, width: "425px", mr: 0, mt: 2 }}>
+    <Box sx={{ flex: 0.5 }}>
+  <Typography
+    sx={{
+      fontFamily: "Cairo, sans-serif",
+      fontWeight: 500,
+      fontSize: "16px",
+      textAlign: "right",
+      color: "gray",
+      mb: 0.5,
+      px: 1,
+    }}
+  >
+    الصورة:
+  </Typography>
+
+  <Button
+    variant="outlined"
+    component="label"
+    sx={{
+      width: "100%",
+      height: 44,
+      borderRadius: "12px",
+      background: "#ECF1F6",
+      color: "gray",
+      borderColor: "#f1f1f1",
+      textTransform: "none",
+      fontSize: "14px",
+      "&:hover": { borderColor: "#ccc", background: "#e6eef2" },
+    }}
+  >
+    اختر ملف
+    <input
+      type="file"
+      hidden
+      onChange={(e) => handleChange("image", e.target.files[0])}
+    />
+  </Button>
+
+  {formData.image && (
+    <Typography
+      sx={{
+        mt: 1,
+        fontSize: "13px",
+        color: "#1C8379",
+        textAlign: "right",
+        fontFamily: "Cairo, sans-serif",
+      }}
+    >
+      {formData.image.name}
+    </Typography>
+  )}
+</Box>
+
+
+        <Box sx={{ flex: 0.5 }}>
+          <Typography
+            sx={{
+              fontFamily: "Cairo, sans-serif",
+              fontWeight: 500,
+              fontSize: "16px",
+              textAlign: "right",
+              color: "gray",
+              mb: 0.5,
+              px: 1,
+            }}
+          >
+            الوصف:
+          </Typography>
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="أدخل وصف الشركة"
+            value={formData.description}
+            onChange={(e) => handleChange("description", e.target.value)}
+            error={!!errors.description}
+            helperText={errors.description}
+            sx={{
+              width: "100%",
+              height: isSmDown ? 40 : 30,
+              borderRadius: "12px",
+              background: "#ECF1F6",
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "12px",
+                paddingTop: isSmDown ? "8px" : "2px",
+                paddingLeft: "14px",
+                fontSize: isSmDown ? "14px" : "15px",
+                background: "#ECF1F6",
+                height: "40px",
+              },
+              "& .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#f1f1f1",
+              },
+            }}
+          />
+        </Box>
+      </Box>
+
       {/* مجال عمل الشركة + عنوان الشركة */}
-      <Box
+<Box
+  sx={{
+    display: "flex",
+    justifyContent: "space-between",
+    maxWidth: { xs: "100%", sm: "500px", md: "700px", lg: "420px" },
+    width: "100%",
+    mx: "auto",
+    mt: 1.5,
+    gap: 3,
+    
+  }}
+>
+  {/* مجال عمل الشركة */}
+  <Box sx={{ flex: 1 }}>
+    <Typography
+      sx={{
+        fontFamily: "Cairo, sans-serif",
+        fontWeight: 500,
+        fontSize: { xs: "16px", sm: "15px", lg: "18px" },
+        textAlign: "right",
+        color: "gray",
+        mb: 0.5,
+        px: 1,
+      }}
+    >
+      مجال عمل الشركة :
+    </Typography>
+
+    <FormControl fullWidth error={!!errors.businessField}>
+      <Select
+        value={businessField || ""}
+        onChange={(e) => setBusinessField(e.target.value)}
+        displayEmpty
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          maxWidth: { xs: "100%", sm: "500px", md: "700px", lg: "420px" },
-          width: "100%",
-          mx: "auto",
-          mt: 3.5,
-          gap: 3,
+          borderRadius: "12px",
+          background: "#ECF1F6",
+          textAlign: "right",
+          color: "gray",
+          height: { xs: 44, sm: 50, md: 50, lg: 40 },
+          "& .MuiSelect-select": {
+            textAlign: "right",
+            fontSize: { xs: "14px", sm: "16px" },
+          },
+        }}
+        MenuProps={{
+          PaperProps: {
+            sx: {
+             mt: { xs: 1.5, sm: 2, md: 2.5 },
+              maxHeight: { xs: 110, sm: 110, md: 140 , lg:120 },
+              boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
+              "& .MuiMenuItem-root": {
+                fontFamily: "Cairo, sans-serif",
+                direction: "rtl",
+                textAlign: "right",
+                px: 2,
+                py: 1,
+                fontSize: { xs: "13px", sm: "14px", md: "12px" },
+                "&:hover": {
+                  backgroundColor: "#f0f4f9",
+                  color: "#1C8379",
+                  fontWeight: "500",
+                },
+              },
+            },
+          },
         }}
       >
+        <MenuItem value="" disabled sx={{ fontSize: "14px", color: "#9CA4AB" }}>
+          أدخل مجال العمل
+        </MenuItem>
+        <MenuItem value="الصحة والطب">الصحة والطب</MenuItem>
+        <MenuItem value="الهندسة والبناء">الهندسة والبناء</MenuItem>
+        <MenuItem value="التكنولوجيا والبرمجة">التكنولوجيا والبرمجة</MenuItem>
+        <MenuItem value="الاتصالات والالكترونيات">الاتصالات والالكترونيات</MenuItem>
+        <MenuItem value="العلوم والابحاث">العلوم والابحاث</MenuItem>
+        <MenuItem value="الأعمال والاقتصاد">الأعمال والاقتصاد</MenuItem>
+        <MenuItem value="التعليم والتدريب">التعليم والتدريب</MenuItem>
+        <MenuItem value="القانون والشريعة">القانون والشريعة</MenuItem>
+        <MenuItem value="الاعلام والدعوة">الاعلام والدعوة</MenuItem>
+        <MenuItem value="المجتمع والخدمات الانسانية">المجتمع والخدمات الانسانية</MenuItem>
+      </Select>
+      {errors.businessField && <FormHelperText>{errors.businessField}</FormHelperText>}
+    </FormControl>
+  </Box>
 
-        {/* مجال عمل الشركة */}
-        <Box sx={{ flex: 1 }}>
-          <Typography
-            sx={{
-              fontFamily: "Cairo, sans-serif",
-              fontWeight: 500,
-              fontSize: { xs: "12px", sm: "12px" , lg:"18px" },
-              textAlign: "right",
-              color: "gray",
-              mb: 0.5,
-              px: 1,
-            }}
-          >
-             مجال عمل الشركة :
-          </Typography>
-           <Select
-            value={businessField}
-            onChange={(e) => setBusinessField(e.target.value)}
-            displayEmpty
-            fullWidth
-            error={!!errors.businessField}
-            sx={{
-              borderRadius: "12px",
-              background: "#ECF1F6",
-              textAlign: "right",
-              color: "gray",
-              height: { xs: 40, sm: 50, lg: 45 },
-              "& .MuiSelect-select": {
-                textAlign: "right",
-                fontSize: { xs: "14px", sm: "16px" },
-              },
-            }}
-               MenuProps={{
-  PaperProps: {
-    sx: {
-      borderRadius: "12px",
-      mt: 2,
-      boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
-      "& .MuiMenuItem-root": {
+  {/* عنوان الشركة */}
+  <Box sx={{ flex: 1 }}>
+    <Typography
+      sx={{
         fontFamily: "Cairo, sans-serif",
-        direction: "rtl",
+        fontWeight: 500,
+        fontSize: { xs: "16px", sm: "15px", lg: "18px" },
         textAlign: "right",
-        px: { xs: 2, sm: 1.5, md: 2 }, 
-        py: { xs: 0.2, sm: 0.6, md: 0.8 },
-        fontSize: { xs: "13px", sm: "14px", md: "15px", lg: "16px" }, 
-        minHeight: { xs: 32, sm: 38, md: 42 }, 
-      },
-    },
-  },
-}}
-          >
-            <MenuItem value="" disabled sx={{ fontSize: "14px", color: "#9CA4AB" }}>
-              أدخل مجال العمل
-            </MenuItem>
-            <MenuItem value="الهندسة والبنية التحتية">الهندسة والبنية التحتية</MenuItem>
-             <MenuItem value="التعليم والبحث العلمي">التعليم والبحث العلمي</MenuItem>
-             <MenuItem value="تكنولوجيا المعلومات">تكنولوجيا المعلومات</MenuItem>
-          </Select>
-          {errors.businessField && (
-            <Typography
-              sx={{
-                color: "red",
-                fontSize: "13px",
-                mt: 0.5,
-                textAlign: "right",
-              }}
-            >
-              {errors.businessField}
-            </Typography>
-          )}
-        </Box>
+        color: "gray",
+        mb: 0.5,
+        px: 1,
+      }}
+    >
+      عنوان الشركة :
+    </Typography>
 
-
-        {/* عنوان الشركة */}
-        <Box sx={{ flex: 1 }}>
-          <Typography
-            sx={{
-              fontFamily: "Cairo, sans-serif",
-              fontWeight: 500,
-              fontSize: { xs: "11px", sm: "11px", lg:"18px"  },
-              textAlign: "right",
-              color: "gray",
-              mb: 0.5,
-              px: 1,
-            }}
-          >
-             عنوان الشركة :
-          </Typography>
-          <Select
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            displayEmpty
-            fullWidth
-            error={!!errors.address}
-            sx={{
-              borderRadius: "12px",
-              background: "#ECF1F6",
-              textAlign: "right",
-              color: "gray",
-              height: { xs: 40, sm: 50, lg: 45 },
-              "& .MuiSelect-select": {
+    <FormControl fullWidth error={!!errors.address}>
+      <Select
+  value={address || ""}
+        onChange={(e) => setAddress(e.target.value)}
+        displayEmpty
+        sx={{
+          borderRadius: "12px",
+          background: "#ECF1F6",
+          textAlign: "right",
+          color: "gray",
+          height: { xs: 45, sm: 50, md: 50, lg: 40 },
+          "& .MuiSelect-select": {
+            textAlign: "right",
+            fontSize: { xs: "12px", sm: "14px", md: "15px", lg: "16px" },
+            py: { xs: 0.5, sm: 1 },
+          },
+        }}
+        MenuProps={{
+          PaperProps: {
+            sx: {
+              mt: { xs: 1.5, sm: 2, md: 2.5 },
+              maxHeight: { xs: 110, sm: 110, md: 140 , lg:120 },
+              boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
+              "& .MuiMenuItem-root": {
+                fontFamily: "Cairo, sans-serif",
+                direction: "rtl",
                 textAlign: "right",
-                fontSize: { xs: "14px", sm: "16px" },
+                px: { xs: 1.5, sm: 2.5 },
+                py: { xs: 0.3, sm: 0.6 },
+                fontSize: { xs: "12px", sm: "14px", md: "15px", lg: "12px" },
+                minHeight: { xs: 28, sm: 32, md: 36 },
               },
-            }}
-               MenuProps={{
-  PaperProps: {
-    sx: {
-      borderRadius: "12px",
-      mt: 2,
-      boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
-      "& .MuiMenuItem-root": {
-        fontFamily: "Cairo, sans-serif",
-        direction: "rtl",
-        textAlign: "right",
-        px: { xs: 2, sm: 1.5, md: 2 },
-        py: { xs: 0.2, sm: 0.6, md: 0.8 }, 
-        fontSize: { xs: "13px", sm: "14px", md: "15px", lg: "16px" }, 
-        minHeight: { xs: 32, sm: 38, md: 42 }, 
-      },
-    },
-  },
-}}
-          >
-            <MenuItem value="" disabled sx={{ fontSize: "14px", color: "#9CA4AB" }}>
-              أدخل عنوان الشركة
-            </MenuItem>
-            <MenuItem value="غزة">غزة</MenuItem>
-            <MenuItem value="القدس">رفح</MenuItem>
-            <MenuItem value="الخليل">خانيونس</MenuItem>
-          </Select>
-          {errors.address && (
-            <Typography
-              sx={{
-                color: "red",
-                fontSize: "13px",
-                mt: 0.5,
-                textAlign: "right",
-              }}
-            >
-              {errors.address}
-            </Typography>
-          )}
-        </Box>
+            },
+          },
+        }}
+      >
+        <MenuItem value="" disabled sx={{ fontSize: { xs: "12px", sm: "14px" }, color: "#9CA4AB" }}>
+          أدخل عنوان الشركة
+        </MenuItem>
+        <MenuItem value="غزة">غزة</MenuItem>
+        <MenuItem value="جباليا">جباليا</MenuItem>
+        <MenuItem value="بيت لاهيا">بيت لاهيا</MenuItem>
+        <MenuItem value="بيت حانون">بيت حانون</MenuItem>
+        <MenuItem value="النصيرات">النصيرات</MenuItem>
+        <MenuItem value="المغازي">المغازي</MenuItem>
+        <MenuItem value="البريج">البريج</MenuItem>
+        <MenuItem value="دير البلح">دير البلح</MenuItem>
+        <MenuItem value="خانيونس">خانيونس</MenuItem>
+        <MenuItem value="رفح">رفح</MenuItem>
+      </Select>
+      {errors.address && <FormHelperText>{errors.address}</FormHelperText>}
+    </FormControl>
+  </Box>
+</Box>
 
-        
-      </Box>
 
       {/* زر التسجيل */}
       <Button
@@ -350,7 +515,7 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
         variant="contained"
         fullWidth
         sx={{
-          mt: 2,
+          mt:1,
           bgcolor: "#1C8379",
           color: "#fff",
           fontWeight: "bold",

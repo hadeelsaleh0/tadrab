@@ -161,7 +161,7 @@ const RegisterForm = () => {
       <Box
         sx={{
           width: { xs: "100%", sm: "100%", md: "61%", lg: "704px", xl: "45%" },
-          height: { xs: "auto", sm: 500, md: 690, lg: 690, xl: 700 },
+          height: { xs: "auto", sm: 500, md: 690, lg: 715, xl: 700 },
           position: "relative",
           top: { xs: 0, md: 6},
           left: { xs: 0, md: 10, lg: 130 },

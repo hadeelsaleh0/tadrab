@@ -1,5 +1,16 @@
 import React, { useState } from "react";
-import { Box, Typography, TextField, Select, MenuItem, Button, InputAdornment, IconButton } from "@mui/material";
+import {
+  Box,
+  Typography,
+  TextField,
+  Select,
+  MenuItem,
+  Button,
+  InputAdornment,
+  IconButton,
+  FormControl,
+  FormHelperText,
+} from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 
 export default function StudentForm({ role, isSmDown, isMdDown }) {
@@ -16,27 +27,155 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
 
   // الحقول الأساسية
   const fields = [
-    { key: "name", label: "اسم الطالب:", placeholder: "أدخل اسم الطالب", type: "text" },
-    { key: "email", label: "البريد الإلكتروني:", placeholder: "أدخل البريد الإلكتروني", type: "text" },
-    { key: "password", label: "كلمة المرور:", placeholder: "أدخل كلمة المرور", type: "password" },
-    { key: "studentId", label: "الرقم الجامعي:", placeholder: "أدخل الرقم الجامعي", type: "text" },
+    {
+      key: "name",
+      label: "اسم الطالب:",
+      placeholder: "أدخل اسم الطالب",
+      type: "text",
+    },
+    {
+      key: "email",
+      label: "البريد الإلكتروني:",
+      placeholder: "أدخل البريد الإلكتروني",
+      type: "text",
+    },
+    {
+      key: "password",
+      label: "كلمة المرور:",
+      placeholder: "أدخل كلمة المرور",
+      type: "password",
+    },
+    {
+      key: "studentId",
+      label: "الرقم الجامعي:",
+      placeholder: "أدخل الرقم الجامعي",
+      type: "text",
+    },
   ];
 
-  // تحديث القيم (ونمسح رسالة الخطأ للحقل عند التعديل)
+  // الكليات والتخصصات
+  const collegeMajors = {
+    "كلية الطب": ["الطب البشري"],
+    "كلية الهندسة": [
+      "الهندسة المدنية",
+      "الهندسة المعمارية ",
+      "الهندسة الصناعية",
+      "الهندسة الكهربائية",
+      "الهندسة الميكانيكية",
+      "الهندسة الحاسوبية",
+      "الذكاء الاصطناعي",
+      "هندسة النظم الذكية",
+    ],
+    "كلية تكنولوجيا المعلومات": [
+      "علم الحاسوب",
+      "تطوير البرمجيات",
+      "تكنولوجيا المعلومات",
+      "حوسبة الويب",
+      "الوسائط المتعددة",
+      "الحوسبة المتنقلة ",
+    ],
+    "كلية العلوم": [
+      "الكيمياء",
+      "الرياضيات",
+      "الفيزياء",
+      "الأحياء",
+      "علوم الأرض والبيئة",
+      "الكيمياء الحيوية",
+      "علوم البحار",
+      "الإنتاج النباتي",
+      "التكنولوجيا الحيوية",
+      "رياضيات فرعي كمبيوتر",
+    ],
+    "كلية العلوم الصحية": [
+      "العلوم الطبية المخبرية",
+      "البصريات",
+      "العلاج الطبيعي",
+      "تقنيات التصوير الطبي",
+      "التغذية السريرية ",
+    ],
+    "كلية التمريض": ["التمريض", "القبالة"],
+    "كلية الاقتصاد والعلوم الإدارية": [
+      "المحاسبة (باللغة العربية)",
+      "إدارة الأعمال (باللغة العربية)",
+      "المحاسبة (باللغة الإنجليزية)",
+      "إدارة الأعمال (باللغة الإنجليزية)",
+      "التسويق والريادة والابتكار",
+      "التسويق والتجارة الالكترونية",
+      "العلوم السياسية والاعلام",
+      "الاقتصاد والعلوم السياسية",
+      "الاقتصاد فرعي الاحصاء التطبيقي",
+      "المحاسبة  فرعي تكنولوجيا المعلومات",
+      "الاقتصاد الرقمي وتكنولوجيا المال",
+      "العلوم المالية والمصرفية   ",
+    ],
+    "كلية الشريعة والقانون": [
+      "الشريعة الإسلامية",
+      "الشريعة الاسلامية فرعي فتوى وتحكيم",
+      "اصول الدين (عام)",
+      "الشريعة والقانون",
+      "الدعوة والاعلام",
+    ],
+    "كلية الآداب": [
+      "اللغة العربية ",
+      "اللغة العربية فرعي صحافة  ",
+      "اللغة العربية فرعي التدقيق اللغوي  ",
+
+      "اللغة الإنجليزية ",
+      "اللغة الانجليزية فرعي ترجمة ",
+      "اللغة الانجليزية فرعي صحافة واعلام ",
+      "الجغرافيا",
+      "الجغرافيا (فرعي نظم المعلومات الجغرافية )",
+      "الصحافة والاعلام ",
+      "الاعلام الرقمي ",
+      "الخدمة الاجتماعية",
+      "التاريخ والآثار",
+      "التاريخ فرعي الدراسات الاسرائيلية",
+      "الصحافة والاعلام فرعي تكنولوجيا الاذاعة والتلفزيون ",
+    ],
+
+    "كلية التربية": [
+      "تعليم اللغة العربية ",
+      "تعليم اللغة الانجليزية ",
+      "تعليم العلوم ",
+      "تعليم الرياضيات  ",
+      "تعليم الاجتماعيات  ",
+      "تعليم التربية الاسلامية  ",
+      "المرحلة الاساسية  ",
+      "الارشاد النفسي والتوجيه التربوي",
+      "الكيمياء وأساليب تدريسها",
+      " الفيزياء وأساليب تدريسها",
+      " الاحياء وأساليب تدريسها",
+      "الحاسوب وأساليب تدريسه",
+      "اللغة العربية وأساليب تدريسها ",
+      "اللغة الإنجليزية وأساليب تدريسها ",
+      "التاريخ وأساليب تدريسه",
+      "الجغرافيا وأساليب تدريسها",
+      "الرياضيات وأساليب تدريسها",
+    ],
+  };
+
+  // تحديث القيم
   const handleChange = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: "" }));
+  };
+
+  // عند تغيير الكلية نصفّر التخصص ونمسح الأخطاء
+  const handleCollegeChange = (e) => {
+    setCollege(e.target.value);
+    setMajor("");
+    setErrors((prev) => ({ ...prev, college: "", major: "" }));
   };
 
   // التحقق
   const validate = () => {
     let newErrors = {};
     if (!formData.name.trim()) newErrors.name = "قم بتعبئة الحقل";
-    if (!formData.email.trim()) newErrors.email ="قم بتعبئة الحقل";
+    if (!formData.email.trim()) newErrors.email = "قم بتعبئة الحقل";
     if (!formData.password.trim()) newErrors.password = "قم بتعبئة الحقل";
     if (!formData.studentId.trim()) newErrors.studentId = "قم بتعبئة الحقل";
-    if (!major) newErrors.major ="قم بتعبئة الحقل";
-    if (!college) newErrors.college ="قم بتعبئة الحقل";
+    if (!major) newErrors.major = "قم بتعبئة الحقل";
+    if (!college) newErrors.college = "قم بتعبئة الحقل";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -50,20 +189,7 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
     }
   };
 
-  const collegeMajors = {
-    "كلية الهندسة": ["هندسة مدنية", "هندسة كهرباء", "هندسة معمارية"],
-    "كلية العلوم": ["رياضيات", "فيزياء", "كيمياء"],
-    "كلية تكنولوجيا المعلومات": ["علوم الحاسوب", "نظم معلومات", "ذكاء اصطناعي"],
-  };
-
-  // عند تغيير الكلية نصفّر التخصص ونمسح أخطاء الكلية/التخصص
-  const handleCollegeChange = (e) => {
-    setCollege(e.target.value);
-    setMajor("");
-    setErrors((prev) => ({ ...prev, college: "", major: "" }));
-  };
-
-  const renderField = ({ key, label, placeholder, type }, idx) => (
+  const renderField = ({ key, label, placeholder, type }) => (
     <Box
       key={key}
       sx={{
@@ -98,7 +224,9 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
                   onClick={() => setShowPassword((prev) => !prev)}
                   edge="end"
                   size="small"
-                  aria-label={showPassword ? "اخفاء كلمة المرور" : "اظهار كلمة المرور"}
+                  aria-label={
+                    showPassword ? "اخفاء كلمة المرور" : "اظهار كلمة المرور"
+                  }
                 >
                   {showPassword ? <Visibility /> : <VisibilityOff />}
                 </IconButton>
@@ -109,7 +237,7 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
           dir: "ltr",
           style: {
             textAlign: "right",
-            ...(type === "password" ? { paddingRight: 25 } : {}), // فقط لحقل الباسورد
+            ...(type === "password" ? { paddingRight: 25 } : {}),
           },
         }}
         fullWidth
@@ -136,21 +264,8 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
           "& .MuiOutlinedInput-notchedOutline": {
             borderColor: "#f1f1f1",
           },
-
-          "& input[type=password]::-ms-reveal": { display: "none" },
-          "& input[type=password]::-ms-clear": { display: "none" },
-          "& input[type=password]::-webkit-credentials-auto-fill-button": {
-            display: "none",
-          },
-          "& input[type=password]::-webkit-clear-button": { display: "none" },
-          "& input[type=password]::-webkit-inner-spin-button": { display: "none" },
-          "& input[type=password]::-webkit-password-toggle": { display: "none" },
-          "& input[type=password]::-webkit-textfield-decoration-container": {
-            display: "none",
-          },
         }}
       />
-
     </Box>
   );
 
@@ -160,159 +275,153 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
     <form onSubmit={handleSubmit}>
       {/* الحقول الأساسية */}
       {fields.map(renderField)}
-
       {/* الكلية + التخصص */}
-      <Box
+<Box
+  sx={{
+    display: "flex",
+    justifyContent: "space-between",
+    maxWidth: { xs: "100%", sm: "500px", md: "700px", lg: "420px" },
+    width: "100%",
+    mx: "auto",
+    mt: 3.5,
+    gap: 3,
+  }}
+>
+  {/* الكلية */}
+  <Box sx={{ flex: 1 }}>
+    <Typography
+      sx={{
+        fontFamily: "Cairo, sans-serif",
+        fontWeight: 500,
+        fontSize: { xs: "16px", sm: "15px", lg: "18px" },
+        textAlign: "right",
+        color: "gray",
+        mb: 0.5,
+        px: 1,
+      }}
+    >
+      الكلية :
+    </Typography>
+    <FormControl fullWidth error={!!errors.college}>
+      <Select
+        value={college || ""}
+        onChange={handleCollegeChange}
+        displayEmpty
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          maxWidth: { xs: "100%", sm: "500px", md: "700px", lg: "420px" },
-          width: "100%",
-          mx: "auto",
-          mt: 3.5,
-          gap: 3,
+          borderRadius: "12px",
+          background: "#ECF1F6",
+          textAlign: "right",
+          color: "gray",
+          height: { xs: 40, sm: 50, lg: 45 },
+          "& .MuiSelect-select": {
+            textAlign: "right",
+            fontSize: { xs: "14px", sm: "16px" },
+          },
+        }}
+        MenuProps={{
+          PaperProps: {
+            sx: {
+              borderRadius: "12px",
+              mt: { xs: 1.5, sm: 2, md: 2.5 },
+              maxHeight: { xs: 110, sm: 110, md: 140 },
+              boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
+              "& .MuiMenuItem-root": {
+                fontFamily: "Cairo, sans-serif",
+                direction: "rtl",
+                textAlign: "right",
+                px: { xs: 2, sm: 1.5, md: 2 },
+                py: { xs: 0.2, sm: 0.6, md: 0.8 },
+                fontSize: { xs: "13px", sm: "14px", md: "15px", lg: "12px" },
+                minHeight: { xs: 32, sm: 38, md: 42 },
+              },
+            },
+          },
         }}
       >
+        <MenuItem value="" disabled sx={{ fontSize: "14px", color: "gray" }}>
+          أدخل اسم الكلية
+        </MenuItem>
+        {Object.keys(collegeMajors).map((c) => (
+          <MenuItem key={c} value={c}>
+            {c}
+          </MenuItem>
+        ))}
+      </Select>
+      {errors.college && <FormHelperText>{errors.college}</FormHelperText>}
+    </FormControl>
+  </Box>
 
-        {/* الكلية */}
-        <Box sx={{ flex: 1 }}>
-          <Typography
-            sx={{
-              fontFamily: "Cairo, sans-serif",
-              fontWeight: 500,
-              fontSize: { xs: "12px", sm: "12px", lg:"18px"  },
-              textAlign: "right",
-              color: "gray",
-              mb: 0.5,
-              px: 1,
-            }}
-          >
-             الكلية :
-          </Typography>
-          <Select
-            value={college}
-            onChange={handleCollegeChange} // استخدم الدالة اللي تصفّر التخصص
-            displayEmpty
-            fullWidth
-            error={!!errors.college}
-            sx={{
+  {/* التخصص */}
+  <Box sx={{ flex: 1 }}>
+    <Typography
+      sx={{
+        fontFamily: "Cairo, sans-serif",
+        fontWeight: 500,
+        fontSize: { xs: "16px", sm: "15px", lg: "18px" },
+        textAlign: "right",
+        color: "gray",
+        mb: 0.5,
+        px: 1,
+      }}
+    >
+      التخصص الجامعي :
+    </Typography>
+    <FormControl fullWidth error={!!errors.major}>
+      <Select
+        value={major || ""}
+        onChange={(e) => {
+          setMajor(e.target.value);
+          setErrors((prev) => ({ ...prev, major: "" }));
+        }}
+        displayEmpty
+        disabled={!college}
+        sx={{
+          borderRadius: "12px",
+          background: "#ECF1F6",
+          textAlign: "right",
+          color: "gray",
+          height: { xs: 40, sm: 50, lg: 45 },
+          "& .MuiSelect-select": {
+            textAlign: "right",
+            fontSize: { xs: "14px", sm: "16px" },
+          },
+        }}
+        MenuProps={{
+          PaperProps: {
+            sx: {
               borderRadius: "12px",
-              background: "#ECF1F6",
-              textAlign: "right",
-              color:"gray",
-              height: { xs: 40, sm: 50, lg: 45 },
-              "& .MuiSelect-select": {
+              mt: { xs: 1.5, sm: 2, md: 2.5 },
+              maxHeight: { xs: 110, sm: 110, md: 140 },
+              boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
+              "& .MuiMenuItem-root": {
+                fontFamily: "Cairo, sans-serif",
+                direction: "rtl",
                 textAlign: "right",
-                fontSize: { xs: "14px", sm: "16px" },
+                px: { xs: 2, sm: 1.5, md: 2 },
+                py: { xs: 0.2, sm: 0.6, md: 0.8 },
+                fontSize: { xs: "13px", sm: "14px", md: "15px", lg: "10px" },
+                minHeight: { xs: 32, sm: 38, md: 42 },
               },
-            }}
-            MenuProps={{
-              PaperProps: {
-                sx: {
-                  borderRadius: "12px",
-                  mt: 2,
-                  boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
-                  "& .MuiMenuItem-root": {
-                    fontFamily: "Cairo, sans-serif",
-                    direction: "rtl",
-                    textAlign: "right",
-                    px: { xs: 2, sm: 1.5, md: 2 },
-                    py: { xs: 0.2, sm: 0.6, md: 0.8 },
-                    fontSize: { xs: "13px", sm: "14px", md: "15px", lg: "16px" },
-                    minHeight: { xs: 32, sm: 38, md: 42 },
-                  },
-                },
-              },
-            }}
-          >
-            <MenuItem value="" disabled sx={{ fontSize: "14px", color: "gray" }}>
-              أدخل اسم الكلية
+            },
+          },
+        }}
+      >
+        <MenuItem value="" disabled sx={{ fontSize: "14px", color: "gray" }}>
+          {college ? "أدخل التخصص الجامعي" : "اختر الكلية أولاً"}
+        </MenuItem>
+        {college &&
+          collegeMajors[college]?.map((m) => (
+            <MenuItem key={m} value={m}>
+              {m}
             </MenuItem>
-            <MenuItem value="كلية الهندسة">كلية الهندسة</MenuItem>
-            <MenuItem value="كلية العلوم">كلية العلوم</MenuItem>
-            <MenuItem value="كلية تكنولوجيا المعلومات">كلية تكنولوجيا المعلومات</MenuItem>
-          </Select>
-          {errors.college && (
-            <Typography sx={{ color: "red", fontSize: "13px", mt: 0.5, textAlign: "right" }}>
-              {errors.college}
-            </Typography>
-          )}
-        </Box>
+          ))}
+      </Select>
+      {errors.major && <FormHelperText>{errors.major}</FormHelperText>}
+    </FormControl>
+  </Box>
+</Box>
 
-
-        {/* التخصص */}
-        <Box sx={{ flex: 1 }}>
-          <Typography
-            sx={{
-              fontFamily: "Cairo, sans-serif",
-              fontWeight: 500,
-              fontSize: { xs: "11px", sm: "11px", lg:"18px"  },
-              textAlign: "right",
-              color: "gray",
-              mb: 0.5,
-              px: 1,
-            }}
-          >
-            التخصص الجامعي :
-          </Typography>
-          <Select
-            value={major}
-            onChange={(e) => { setMajor(e.target.value); setErrors(prev => ({ ...prev, major: "" })); }}
-            displayEmpty
-            fullWidth
-            error={!!errors.major}
-            disabled={!college} // معطّل التخصص إذا ما اخترنا كلية
-            sx={{
-              borderRadius: "12px",
-              background: "#ECF1F6",
-              textAlign: "right",
-              color:"gray",
-              height: { xs: 40, sm: 50, lg: 45 },
-              "& .MuiSelect-select": {
-                textAlign: "right",
-                fontSize: { xs: "14px", sm: "16px" },
-              },
-            }}
-            MenuProps={{
-              PaperProps: {
-                sx: {
-                  borderRadius: "12px",
-                  mt: 2,
-                  boxShadow: "0px 4px 12px rgba(0,0,0,0.1)",
-                  "& .MuiMenuItem-root": {
-                    fontFamily: "Cairo, sans-serif",
-                    direction: "rtl",
-                    textAlign: "right",
-                    px: { xs: 2, sm: 1.5, md: 2 },
-                    py: { xs: 0.2, sm: 0.6, md: 0.8 },
-                    fontSize: { xs: "13px", sm: "14px", md: "15px", lg: "16px" },
-                    minHeight: { xs: 32, sm: 38, md: 42 },
-                  },
-                },
-              },
-            }}
-          >
-            <MenuItem value="" disabled sx={{ fontSize: "14px", color: "gray" }}>
-              {college ? "أدخل التخصص الجامعي" : "اختر الكلية أولاً"}
-            </MenuItem>
-            {college && collegeMajors[college]?.map((m) => (
-              <MenuItem key={m} value={m}>
-                {m}
-              </MenuItem>
-            ))}
-          </Select>
-
-          {errors.major && (
-            <Typography sx={{ color: "red", fontSize: "13px", mt: 0.5, textAlign: "right" }}>
-              {errors.major}
-            </Typography>
-          )}
-        </Box>
-
-      </Box>
-
-
-       {/* زر التسجيل */}
+      {/* زر التسجيل */}
       <Button
         type="submit"
         variant="contained"
@@ -323,7 +432,7 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
           color: "#fff",
           fontWeight: "bold",
           fontSize: { xs: "14px", sm: "20px", md: "18px", lg: "20px" },
-          py: { xs: 1.2, sm:.7 },
+          py: { xs: 1.2, sm: 0.7 },
           borderRadius: "10px",
           maxWidth: { xs: "100%", sm: "480px", md: "420px" },
           mx: "auto",
