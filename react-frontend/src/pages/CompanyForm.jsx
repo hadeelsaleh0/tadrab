@@ -228,9 +228,9 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
             fullWidth
             size="small"
             placeholder="أدخل التسجيل التجاري"
-            value={formData.studentId}
-            onChange={(e) => handleChange("studentId", e.target.value)}
-            error={!!errors.studentId}
+            value={formData.companyId}
+            onChange={(e) => handleChange("companyId", e.target.value)}
+            error={!!errors.companyId}
             sx={{
               width: "100%",
               height: isSmDown ? 40 : 30,
@@ -266,7 +266,7 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
       px: 1,
     }}
   >
-    الصورة:
+    شعار الشركة:
   </Typography>
 
   <Button
