@@ -12,10 +12,10 @@ class StudentController extends Controller
 {
     function registration(Request $request) {
         $request->validate([
-            'name' => 'required|String|max:255',
+            'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required',
-            'studentId' =>  'required|numeric|digits:9|unique',
+            'studentId' =>  'required|numeric|digits:9|unique:students,university_id_number',
             'college' => 'required',
             'major' => 'required'
         ]);

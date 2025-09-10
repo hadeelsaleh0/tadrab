@@ -181,11 +181,29 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
   };
 
   // إرسال
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (validate()) {
-      alert("تم الحفظ بنجاح ");
-      console.log("بيانات الطالب:", { ...formData, major, college });
+      // بيانات الإرسال
+      const payload = { ...formData, major, college };
+      try {
+        const response = await fetch("/api/Registration-student", {
+          method: "POST",
+          headers: { "Content-Type": "application/json",
+                     "Accept": "application/json" 
+                    },
+          body: JSON.stringify(payload),
+        });
+        if (response.ok) {
+          alert("تم الحفظ بنجاح");
+          // يمكنك إعادة توجيه المستخدم أو تصفير النموذج هنا
+        } else {
+          const data = await response.json();
+          alert(data.message || "حدث خطأ أثناء التسجيل");
+        }
+      } catch (err) {
+        alert("فشل الاتصال بالخادم");
+      }
     }
   };
 

@@ -39,13 +39,13 @@ class CompanyController extends Controller
             'image' => $request->image,
             'location' =>  $request->address,
             'phone' => $request->phone,
-            'commercial_registration_number' =>     $request->companyId,
+            'commercial_registration_number' => $request->companyId,
             'user_id' => $user->id,
         ]);
 
         return response()->json([
             'status' => 'success',
-            'message' => 'تم إنشا  حساب الشركة بنجاح',
+            'message' => 'تم إنشاء  حساب الشركة بنجاح',
             'data' => $company,
         ]);
     }

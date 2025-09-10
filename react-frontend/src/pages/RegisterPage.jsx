@@ -2,7 +2,6 @@
 import React, { useState } from "react";
 import {
   Box,
-  Button,
   Typography,
   ToggleButton,
   ToggleButtonGroup,
@@ -145,12 +144,12 @@ const RegisterForm = () => {
 </ToggleButtonGroup>
 
 
- {/* نموذج الشركة */}
-  <CompanyForm role={role} isSmDown={isSmDown} isMdDown={isMdDown} />
-
-
-  {/* نموذج الطالب */}
-  <StudentForm role={role} isSmDown={isSmDown} isMdDown={isMdDown} />
+ {/* نموذج الشركة أو الطالب حسب الاختيار */}
+ {role === "company" ? (
+   <CompanyForm role={role} isSmDown={isSmDown} isMdDown={isMdDown} />
+ ) : (
+   <StudentForm role={role} isSmDown={isSmDown} isMdDown={isMdDown} />
+ )}
 
  
 

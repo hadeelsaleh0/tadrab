@@ -70,11 +70,37 @@ export default function StudentForm({ role, isSmDown, isMdDown }) {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (validate()) {
-      alert("تم الحفظ بنجاح");
-      console.log("بيانات الشركة:", { ...formData, address, businessField });
+      const form = new FormData();
+      form.append("name", formData.name);
+      form.append("email", formData.email);
+      form.append("password", formData.password);
+      form.append("phone", formData.phone);
+      form.append("companyId", formData.companyId);
+      form.append("description", formData.description);
+      form.append("businessField", businessField);
+      form.append("address", address);
+      if (formData.image) form.append("image", formData.image);
+
+      try {
+        const response = await fetch("/api/Registration-company", {
+          method: "POST",
+          headers: {"Accept": "application/json" // أضف هذا السطر فقط
+          },
+          body: form,
+        });
+        if (response.ok) {
+          alert("تم الحفظ بنجاح");
+          // يمكنك إعادة توجيه المستخدم أو تصفير النموذج هنا
+        } else {
+          const data = await response.json();
+          alert(data.message || "حدث خطأ أثناء التسجيل");
+        }
+      } catch (err) {
+        alert("فشل الاتصال بالخادم");
+      }
     }
   };
 
