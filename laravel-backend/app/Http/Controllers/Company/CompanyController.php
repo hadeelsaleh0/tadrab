@@ -36,7 +36,7 @@ class CompanyController extends Controller
         $company = company::create([
             'field_of_work' => $request->businessField,
             'description' => $request->description,
-            'image' => $request->image,
+            'image' => $imagePath, 
             'location' =>  $request->address,
             'phone' => $request->phone,
             'commercial_registration_number' => $request->companyId,
