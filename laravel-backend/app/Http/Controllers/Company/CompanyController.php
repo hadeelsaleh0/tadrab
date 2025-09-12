@@ -13,40 +13,37 @@ class CompanyController extends Controller
     function registration(Request $request) {
 
         $request->validate([
-            'name' => 'required|String|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required',
-            'companyId' => 'required|numeric',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif',
-            'description' => 'required|string|max:500',
-            'businessField'=>'required|string|max:100' ,
-            'address'=>'required|string|max:150',
-            'phone' => 'required|numeric',
+            'name'          => 'required|string|max:255',
+            'email'         => 'required|email|unique:users,email',
+            'password'      => 'required|string|min:9',
+            'companyId'     => 'nullable|numeric',
+            'businessField' => 'required|string|max:100',
+            'address'       => 'required|string|max:150',
+        ],[
+            'password.min' => 'كلمة المرور يجب أن تكون 9 أحرف أو أكثر',
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
+            'name'     => $request->name,
+            'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'company',
+            'role'     => 'company',
         ]);
 
-         $imagePath = $request->file('image')->store('companies', 'public');
-
         $company = company::create([
-            'field_of_work' => $request->businessField,
-            'description' => $request->description,
-            'image' => $imagePath, 
-            'location' =>  $request->address,
-            'phone' => $request->phone,
-            'commercial_registration_number' => $request->companyId,
-            'user_id' => $user->id,
+            'field_of_work'                  => $request->businessField,
+            'description'                    => null,
+            'image'                          => null, 
+            'location'                       =>  $request->address,
+            'phone'                          => null,
+            'commercial_registration_number' => $request->companyId ?: null,
+            'user_id'                        => $user->id,
         ]);
 
         return response()->json([
-            'status' => 'success',
+            'status'  => 'success',
             'message' => 'تم إنشاء  حساب الشركة بنجاح',
-            'data' => $company,
+            'data'    => $company,
         ]);
     }
 }

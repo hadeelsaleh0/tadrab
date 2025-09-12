@@ -77,7 +77,9 @@ const LeftPromoPanel = () => (
 );
 
 const ForgetPassword = () => {
-  useEffect(() => { document.title = "ForgetPassword"; }, []);
+  useEffect(() => {
+    document.title = "نسيت كلمة المرور";
+  }, []);
   const navigate = useNavigate();
 
   const theme = useTheme();
@@ -110,14 +112,18 @@ const ForgetPassword = () => {
   };
 
   const [serverError, setServerError] = React.useState("");
+  const [emailError, setEmailError] = React.useState(""); // أضف هذا
+  const [email, setEmail] = React.useState(""); // أضف هذا
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError("");
-    const fd = new FormData(e.currentTarget);
-
-    const email = (fd.get("email") || "").toString();
-    console.log("EMAIL SENT:", email);
+    setEmailError("");
+    // تحقق محلي
+    if (!email.trim()) {
+      setEmailError("يرجى إدخال البريد الإلكتروني");
+      return;
+    }
 
     try {
       const res = await fetch("/api/forgot-password", {
@@ -130,9 +136,6 @@ const ForgetPassword = () => {
       });
 
       const responseText = await res.clone().text();
-      console.log("[FORGOT] status:", res.status);
-      console.log("[FORGOT] response:", responseText);
-
       let isJson = false;
       let data = null;
       try {
@@ -152,8 +155,10 @@ const ForgetPassword = () => {
               msg = "البريد الإلكتروني غير صحيح";
             } else if (msg === "The email field must be a valid email address.") {
               msg = "يرجى إدخال بريد إلكتروني صحيح";
+            } else if (msg === "The email field is required.") {
+              msg = "يرجى إدخال البريد الإلكتروني";
             }
-            setServerError(msg);
+            setEmailError(msg);
           } else if (data.message) {
             setServerError(data.message);
           } else {
@@ -268,13 +273,42 @@ const ForgetPassword = () => {
                 name="email"
                 type="email"
                 variant="filled"
+                error={!!emailError}
+                helperText={emailError}
                 placeholder="أدخل بريدك الإلكتروني هنا"
                 autoComplete="email"
                 required
                 fullWidth
-                InputProps={{ disableUnderline: true }}
-                inputProps={{ dir: "rtl" }}
-                sx={filledInputSx}
+                InputProps={{ disableUnderline: true, dir: "rtl" }}
+                value={email}
+                onChange={e => {
+                  setEmail(e.target.value);
+                  setEmailError("");
+                  setServerError("");
+                }}
+                sx={{
+                  "& .MuiFilledInput-root": {
+                    bgcolor: "#ECF1F6",
+                    borderRadius: "15px",
+                    height: 48,
+                    p: 0,
+                    boxShadow: "none",
+                    border: !!emailError ? "1.5px solid #d32f2f" : "none", // الإطار الأحمر عند الخطأ فقط
+                    transition: "border 0.2s",
+                  },
+                  "& .MuiFilledInput-input": {
+                    textAlign: "right",
+                    padding: "0 16px",
+                    lineHeight: "48px",
+                    fontFamily: "Cairo",
+                    fontSize: "16px",
+                    fontWeight: 500,
+                  },
+                  "& .MuiFilledInput-input::placeholder": { textAlign: "right" },
+                  "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
+                    borderBottom: "none",
+                  },
+                }}
               />
             </Stack>
 

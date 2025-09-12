@@ -1,5 +1,5 @@
 // RegisterForm.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Typography,
@@ -25,6 +25,10 @@ const RegisterForm = () => {
        /* هذا تعليق تجريبي */
     console.log("Student page loaded");
   };
+
+  useEffect(() => {
+    document.title = "إنشاء حساب جديد";
+  }, []);
 
   return (
  
