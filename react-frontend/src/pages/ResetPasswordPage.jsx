@@ -18,7 +18,6 @@ const ResetPasswordPage = () => {
   const { search } = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(search);
-  const token = params.get("token") || "";   // عدّل لو التوكن يأتي بطريقة مختلفة
   const emailFromLink = params.get("email") || "";
 
   const filledInputSx = {

@@ -3,20 +3,30 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import SignInPage from "./pages/SignInPage";
 import ForgetPassword from "./pages/ForgetPassword";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
-import VerifyCode from "./pages/VerifyCode"; 
+import VerifyCode from "./pages/VerifyCode";
+import Home from "./pages/Home";
+import OpportunitiesPage from "./pages/OpportunitiesPage";
+
 
 function App() {
   return (
     <Router>
       <Routes>
         {/* ✅ أول صفحة تظهر عند الدخول */}
-        <Route path="/" element={<SignInPage />} />
+        <Route path="/" element={
+          <div className="app-flex-layout">
+            <Home />
+          </div>
+        } />
 
         {/* بقية الصفحات */}
         <Route path="/login" element={<SignInPage />} />
         <Route path="/forget-password" element={<ForgetPassword />} />
         <Route path="/verify-code" element={<VerifyCode />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/opportunities" element={<OpportunitiesPage />} />
+        
       </Routes>
     </Router>
   );

@@ -1,5 +1,4 @@
-
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
   Box,
   Stack,
@@ -10,6 +9,7 @@ import {
   Button,
   Link,
   IconButton,
+  InputAdornment,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
@@ -22,7 +22,12 @@ const SignInPage = () => {
   const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
 
   const navigate = useNavigate();
-  const pwdRef = useRef(null);
+
+  // NEW: refs + state لإدارة الأخطاء وعرض/إخفاء كلمة المرور
+  const emailRef = useRef(null);
+  const pwdRef   = useRef(null);
+  const [showPwd, setShowPwd] = useState(false);
+  const [errors, setErrors] = useState({ email: "", password: "" });
 
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
   const fieldH = isSmDown ? 46 : 52;
@@ -35,7 +40,7 @@ const SignInPage = () => {
       p: 0,
     },
     "& .MuiFilledInput-input": {
-      textAlign: "right", 
+      textAlign: "right",
       padding: "0 16px",
       lineHeight: `${fieldH}px`,
       fontFamily: "Cairo",
@@ -50,26 +55,47 @@ const SignInPage = () => {
     },
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+  const validate = (payload) => {
+    const e = { email: "", password: "" };
+    if (!payload.email.trim()) e.email = "البريد الإلكتروني مطلوب";
+    if (!payload.password.trim()) e.password = "كلمة المرور مطلوبة";
+    setErrors(e);
+    // رجّع true إذا ما فيه أخطاء
+    return !e.email && !e.password;
+  };
+
+  const handleSubmit = async (evt) => {
+    evt.preventDefault();
+    const fd = new FormData(evt.currentTarget);
     const payload = {
       email: (fd.get("email") || "").toString(),
       password: (fd.get("password") || "").toString(),
       remember: fd.get("remember") != null,
     };
 
+    // NEW: تحقّق قبل الإرسال
+    const ok = validate(payload);
+    if (!ok) {
+      // ركّز على أوّل حقل فيه خطأ
+      if (errors.email) emailRef.current?.focus();
+      else if (errors.password) pwdRef.current?.focus();
+      return;
+    }
+
     try {
       const res = await fetch("http://127.0.0.1:8000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        credentials: "include", // ضروري لدعم remember me
+        credentials: "include",
       });
 
       if (res.status === 422) {
         const data = await res.json();
-        alert(Object.values(data.errors || {}).flat().join("\n"));
+        // لو السيرفر رجّع أخطاء، اعرضها بشكل بسيط
+        const firstServerError =
+          Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
+        alert(firstServerError);
         return;
       }
       if (res.status === 401) {
@@ -87,12 +113,6 @@ const SignInPage = () => {
       console.error(err);
       alert("تعذّر الاتصال بالخادم");
     }
-  };
-
-  const togglePassword = () => {
-    if (!pwdRef.current) return;
-    pwdRef.current.type =
-      pwdRef.current.type === "password" ? "text" : "password";
   };
 
   return (
@@ -259,9 +279,14 @@ const SignInPage = () => {
                 autoComplete="email"
                 required
                 fullWidth
+                inputRef={emailRef}
                 InputProps={{ disableUnderline: true }}
-                inputProps={{ dir: "rtl" }}     
+                inputProps={{ dir: "rtl" }}
                 sx={filledInputSx}
+                error={Boolean(errors.email)}
+                helperText={errors.email}
+                FormHelperTextProps={{ sx: { mx: 1 } }}
+                onChange={() => setErrors((s) => ({ ...s, email: "" }))}
               />
             </Stack>
 
@@ -273,57 +298,50 @@ const SignInPage = () => {
               >
                 كلمة المرور:
               </Typography>
-              <Box
+
+              <TextField
+                name="password"
+                type={showPwd ? "text" : "password"}
+                variant="filled"
+                placeholder="أدخل كلمة المرور"
+                autoComplete="current-password"
+                required
+                fullWidth
+                inputRef={pwdRef}
+                inputProps={{ dir: "rtl" }}
                 sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  bgcolor: "#ECF1F6",
-                  borderRadius: "15px",
-                  justifyContent: "space-between",
-                  height: fieldH,
-                  px: 1,
-                  fontFamily: "Cairo",
+                  ...filledInputSx,
+                  "& .MuiFilledInput-root": {
+                    ...filledInputSx["& .MuiFilledInput-root"],
+                    px: 1,
+                  },
                 }}
-              >
-                <TextField
-                  name="password"
-                  type="password"
-                  variant="filled"
-                  placeholder="أدخل كلمة المرور"
-                  autoComplete="current-password"
-                  required
-                  fullWidth
-                  inputRef={pwdRef}
-                  InputProps={{ disableUnderline: true }}
-                  inputProps={{ dir: "rtl" }} 
-                  sx={{
-                    "& .MuiFilledInput-root": { bgcolor: "transparent", height: "100%", p: 0 },
-                    "& .MuiFilledInput-input": { 
-                      padding: "0 16px",
-                      lineHeight: `${fieldH}px`,
-                      fontFamily: "Cairo",
-                      fontSize: isSmDown ? "15px" : "16px",
-                      fontWeight: 500,
-                    },
-                    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
-                      borderBottom: "none",
-                    },
-                    "& .MuiFilledInput-input::placeholder": {
-                      textAlign: "right",
-                    },
-                  }}
-                />
-                <IconButton aria-label="إظهار/إخفاء كلمة المرور" onClick={togglePassword}>
-                  <img
-                    src="/images/eye-icon.png"
-                    alt="Toggle Password"
-                    style={{ width: isSmDown ? "20px" : "22px", height: isSmDown ? "18px" : "20px" }}
-                  />
-                </IconButton>
-              </Box>
+                InputProps={{
+                  disableUnderline: true,
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={showPwd ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                        onClick={() => setShowPwd((v) => !v)}
+                        edge="end"
+                      >
+                        <img
+                          src="/images/eye-icon.png"
+                          alt=""
+                          style={{ width: isSmDown ? "20px" : "22px", height: isSmDown ? "18px" : "20px" }}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+                error={Boolean(errors.password)}
+                helperText={errors.password}
+                FormHelperTextProps={{ sx: { mx: 1 } }}
+                onChange={() => setErrors((s) => ({ ...s, password: "" }))}
+              />
             </Stack>
 
-         
+            {/* تذكّرني / نسيت كلمة المرور */}
             <Box
               sx={{
                 display: "flex",
@@ -394,6 +412,3 @@ const SignInPage = () => {
 };
 
 export default SignInPage;
-
-
-
