@@ -1,8 +1,10 @@
 // RegisterForm.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
+
 //  Button,
+
   Typography,
   ToggleButton,
   ToggleButtonGroup,
@@ -27,6 +29,10 @@ const RegisterForm = () => {
     console.log("Student page loaded");
   };
 
+  useEffect(() => {
+    document.title = "إنشاء حساب جديد";
+  }, []);
+
   return (
  
 
@@ -44,11 +50,124 @@ const RegisterForm = () => {
       
       }}
     >
+
+         <Box
+  sx={{
+    width: { xs: "100%", sm: "90%", md: "70%", lg: "50%" },
+    maxWidth: 480,
+    mx: "auto",                 
+    minHeight:{sm: "100vh"},         
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",    
+    alignItems: "center",      
+    textAlign: "center",
+    fontFamily: "Cairo, sans-serif",
+  }}
+>
+ {/* العنوان + اللوجو */}
+<Box
+  sx={{
+     display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+    mb: 0,
+    mr:{ xs: 0, sm: -10, md: -18, lg:-15 },
+        flexDirection: "row-reverse", 
+
+  }}
+>
+   <Box  sx={{
+      textAlign: "left",    
+    }}>
+    <Typography
+      sx={{
+        fontWeight: 800,
+        fontSize: { xs: "25px", sm: "30px", md: "30px" },   
+        color: "#000",
+        mb: 0.5,
+        pl:15
+      }}
+    >
+      حساب جديد
+    </Typography>
+    <Typography
+      sx={{
+        fontSize: { xs: "16px", sm: "20px" , lg:"20px" },
+        color: "#434E58",
+        ml:10
+      }}
+    >
+      يرجى تعبئة البيانات التالية
+    </Typography>
+  </Box>
+  <img
+    src="/images/logo.png"
+    alt="Logo"
+    style={{
+      width: "120px",       
+      height: "120px",
+      objectFit: "contain",
+    }}
+  />
+ 
+</Box>
+
+
+ {/* التبديل طالب/شركة */}
+<ToggleButtonGroup
+  value={role}
+  exclusive
+  onChange={handleRoleChange}
+  fullWidth
+  sx={{
+    mt: 0,
+    mb: 2,
+    display: "flex",
+    flexDirection: { xs: "row", sm: "row" }, 
+    gap: { xs: 1, sm: 0 }, 
+    "& .MuiToggleButton-root": {
+      flex: 1,
+      border: "none",
+      borderBottom: { xs: "none", sm: "2px solid transparent" }, 
+      borderRight: { xs: "none", sm: "none" },
+      borderRadius: 0,
+      fontSize: { xs: "16px", sm: "20px" }, 
+      color: "#000",
+      fontFamily: "Cairo, sans-serif",
+      py: { xs: 1, sm: 1.5 }, 
+    },
+    "& .Mui-selected": {
+      borderBottom: { xs: "2px solid #FFB400", sm: "2px solid #FFB400" },
+      bgcolor: "transparent !important",
+      color: "#000",
+      fontWeight: "bold",
+    },
+  }}
+>
+    <ToggleButton value="student">طالب</ToggleButton>
+  <ToggleButton value="company">شركة</ToggleButton>
+</ToggleButtonGroup>
+
+
+ {/* نموذج الشركة أو الطالب حسب الاختيار */}
+ {role === "company" ? (
+   <CompanyForm role={role} isSmDown={isSmDown} isMdDown={isMdDown} />
+ ) : (
+   <StudentForm role={role} isSmDown={isSmDown} isMdDown={isMdDown} />
+ )}
+
+ 
+
+</Box>
+
+
       {/* الجزء اليسار */}
       <Box
         sx={{
           width: { xs: "100%", sm: "100%", md: "61%", lg: "704px", xl: "45%" },
-          height: { xs: "auto", sm: 500, md: 690, lg: 690, xl: 700 },
+          height: { xs: "auto", sm: 500, md: 690, lg: 715, xl: 700 },
           position: "relative",
           top: { xs: 0, md: 6},
           left: { xs: 0, md: 10, lg: 130 },
@@ -137,7 +256,7 @@ const RegisterForm = () => {
           }}
         >
           <img
-            src="/Intersect.png"
+            src="/images/Intersect.png"
             alt=""
             style={{
               position: "absolute",
@@ -150,7 +269,7 @@ const RegisterForm = () => {
             }}
           />
           <img
-            src="/Union.png"
+            src="/images/Union.png"
             alt=""
             style={{
               position: "absolute",
@@ -164,7 +283,7 @@ const RegisterForm = () => {
           />
           <Box
             component="img"
-            src="/image.png"
+            src="/images/labtob.png"
             alt="Student"
             sx={{
               width: { xs: "90%", sm: "80%", md: "100%" },
@@ -179,114 +298,7 @@ const RegisterForm = () => {
         </Box>
       </Box>
 
-   <Box
-  sx={{
-    width: { xs: "100%", sm: "90%", md: "70%", lg: "50%" },
-    maxWidth: 480,
-    mx: "auto",                 
-    minHeight:{sm: "100vh"},         
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",    
-    alignItems: "center",      
-    textAlign: "center",
-    fontFamily: "Cairo, sans-serif",
-  }}
->
- {/* العنوان + اللوجو */}
-<Box
-  sx={{
-     display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 2,
-    mb: 0,
-    mr:{ xs: 0, sm: -10, md: -18, lg:-15 },
-        flexDirection: "row-reverse", 
 
-  }}
->
-  <img
-    src="/Logo.png"
-    alt="Logo"
-    style={{
-      width: "80px",       
-      height: "80px",
-      objectFit: "contain",
-    }}
-  />
-  <Box  sx={{
-      textAlign: "left",    
-    }}>
-    <Typography
-      sx={{
-        fontWeight: 800,
-        fontSize: { xs: "25px", sm: "30px", md: "30px" },   
-        color: "#000",
-        mb: 0.5,
-        pl:15
-      }}
-    >
-      حساب جديد
-    </Typography>
-    <Typography
-      sx={{
-        fontSize: { xs: "16px", sm: "20px" , lg:"20px" },
-        color: "#434E58",
-        ml:10
-      }}
-    >
-      يرجى تعبئة البيانات التالية
-    </Typography>
-  </Box>
-</Box>
-
-
- {/* التبديل طالب/شركة */}
-<ToggleButtonGroup
-  value={role}
-  exclusive
-  onChange={handleRoleChange}
-  fullWidth
-  sx={{
-    mt: 0,
-    mb: 2,
-    display: "flex",
-    flexDirection: { xs: "row", sm: "row" }, 
-    gap: { xs: 1, sm: 0 }, 
-    "& .MuiToggleButton-root": {
-      flex: 1,
-      border: "none",
-      borderBottom: { xs: "none", sm: "2px solid transparent" }, 
-      borderRight: { xs: "none", sm: "none" },
-      borderRadius: 0,
-      fontSize: { xs: "16px", sm: "20px" }, 
-      color: "#000",
-      fontFamily: "Cairo, sans-serif",
-      py: { xs: 1, sm: 1.5 }, 
-    },
-    "& .Mui-selected": {
-      borderBottom: { xs: "2px solid #FFB400", sm: "2px solid #FFB400" },
-      bgcolor: "transparent !important",
-      color: "#000",
-      fontWeight: "bold",
-    },
-  }}
->
-  <ToggleButton value="company">شركة</ToggleButton>
-  <ToggleButton value="student">طالب</ToggleButton>
-</ToggleButtonGroup>
-
-
-  {/* نموذج الطالب */}
-  <StudentForm role={role} isSmDown={isSmDown} isMdDown={isMdDown} />
-
-  {/* نموذج الشركة */}
-  <CompanyForm role={role} isSmDown={isSmDown} isMdDown={isMdDown} />
-
-
-
-</Box>
 
 
     </Box>

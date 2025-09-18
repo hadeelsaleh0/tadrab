@@ -1,12 +1,17 @@
 // frontend/src/pages/ResetPasswordPage.jsx
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Box, Stack, TextField, Typography, Button,
   useMediaQuery, useTheme,
+  Alert, // أضف هذا
 } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const ResetPasswordPage = () => {
+  useEffect(() => {
+    document.title = "تعيين كلمة مرور جديدة";
+  }, []);
+
   const theme = useTheme();
   const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
@@ -14,57 +19,43 @@ const ResetPasswordPage = () => {
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
   const fieldH = isSmDown ? 40 : 48;
 
-  // لجلب توكن إعادة التعيين إن لزم (Laravel يحتاج token + email عادة)
   const { search } = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(search);
   const emailFromLink = params.get("email") || "";
 
-  const filledInputSx = {
-    "& .MuiFilledInput-root": {
-      bgcolor: "#ECF1F6",
-      borderRadius: "15px",
-      height: fieldH,
-      p: 0,
-    },
-    "& .MuiFilledInput-input": {
-      textAlign: "center",                 // ⬅️ سنترة النص والـ placeholder
-      padding: "0 16px",
-      lineHeight: `${fieldH}px`,
-      fontFamily: "Cairo",
-      fontSize: isSmDown ? "14px" : "16px",
-      fontWeight: 500,
-    },
-    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
-      borderBottom: "none",
-    },
-  };
-
-  // حالة لرسالة الخطأ
-  const [error, setError] = React.useState("");
+  const [errors, setErrors] = React.useState({});
   const [success, setSuccess] = React.useState("");
+  const [serverError, setServerError] = React.useState(""); // أضف هذا
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setErrors({});
     setSuccess("");
+    setServerError("");
     const fd = new FormData(e.currentTarget);
     const password = fd.get("password") || "";
     const password_confirmation = fd.get("password_confirmation") || "";
     const email = fd.get("email") || emailFromLink || "";
     const code = params.get("code") || "";
 
-    if (password.length < 8) {
-      setError("كلمة المرور يجب أن تكون 8 أحرف أو أكثر");
-      return;
+    let newErrors = {};
+    if (!password) {
+      newErrors.password = "يرجى إدخال كلمة المرور";
+    } else if (password.length < 8) {
+      newErrors.password = "كلمة المرور يجب أن تكون 8 أحرف أو أكثر";
     }
-    if (password !== password_confirmation) {
-      setError("كلمتا المرور غير متطابقتين");
+    if (!password_confirmation) {
+      newErrors.password_confirmation = "يرجى تأكيد كلمة المرور";
+    } else if (password && password !== password_confirmation) {
+      newErrors.password_confirmation = "كلمتا المرور غير متطابقتين";
+    }
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
 
     const payload = { email, code, password, password_confirmation };
-    // إرسال الطلب إلى الباكند
     const res = await fetch("/api/reset-password", {
       method: "POST",
       headers: {
@@ -80,8 +71,35 @@ const ResetPasswordPage = () => {
       }, 1200);
     } else {
       const data = await res.json();
-      setError(data.message || "فشل تغيير كلمة المرور. تأكد من صحة البيانات.");
+      // إذا الخطأ عام (مثل الكود غير صحيح) ضعه في serverError وليس errors.password
+      if (data.message && (data.message.includes("الكود") || data.message.includes("رمز"))) {
+        setServerError(data.message);
+      } else {
+        setErrors({ password: data.message || "فشل تغيير كلمة المرور. تأكد من صحة البيانات." });
+      }
     }
+  };
+
+  const filledInputSx = {
+    "& .MuiFilledInput-root": {
+      bgcolor: "#ECF1F6",
+      borderRadius: "15px",
+      height: 48,
+      p: 0,
+      boxShadow: "none",
+    },
+    "& .MuiFilledInput-input": {
+      textAlign: "right",
+      padding: "0 16px",
+      lineHeight: "48px",
+      fontFamily: "Cairo",
+      fontSize: "16px",
+      fontWeight: 500,
+    },
+    "& .MuiFilledInput-input::placeholder": { textAlign: "right" },
+    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
+      borderBottom: "none",
+    },
   };
 
   return (
@@ -149,11 +167,17 @@ const ResetPasswordPage = () => {
 
         <Box component="form" onSubmit={handleSubmit} noValidate sx={{ width: "100%" }}>
           <Stack spacing={0} width="100%">
-            {error && (
-              <Typography color="error" fontWeight={600} fontSize={15} sx={{ textAlign: "right", direction: "rtl", mb: 1 }}>{error}</Typography>
-            )}
+            {/* رسالة النجاح باللون الأخضر */}
             {success && (
-              <Typography color="primary" fontWeight={600} fontSize={15} sx={{ textAlign: "right", direction: "rtl", mb: 1 }}>{success}</Typography>
+              <Alert severity="success" sx={{ fontFamily: "Cairo", mb: 1 }}>
+                {success}
+              </Alert>
+            )}
+            {/* رسالة الخطأ العامة (الكود غير صحيح) */}
+            {serverError && (
+              <Alert severity="error" sx={{ fontFamily: "Cairo", mb: 1 }}>
+                {serverError}
+              </Alert>
             )}
             {/* بريد اختياري (لو بيجي من الرابط خلّيه hidden أو احذفه إن ما لزم) */}
             {emailFromLink && (
@@ -172,7 +196,31 @@ const ResetPasswordPage = () => {
                 placeholder="أدخل كلمة المرور"
                 fullWidth
                 InputProps={{ disableUnderline: true }}
-                sx={filledInputSx}
+                error={!!errors.password}
+                helperText={errors.password}
+                sx={{
+                  "& .MuiFilledInput-root": {
+                    bgcolor: "#ECF1F6",
+                    borderRadius: "15px",
+                    height: 48,
+                    p: 0,
+                    boxShadow: "none",
+                    border: !!errors.password ? "1.5px solid #d32f2f" : "none",
+                    transition: "border 0.2s",
+                  },
+                  "& .MuiFilledInput-input": {
+                    textAlign: "right",
+                    padding: "0 16px",
+                    lineHeight: "48px",
+                    fontFamily: "Cairo",
+                    fontSize: "16px",
+                    fontWeight: 500,
+                  },
+                  "& .MuiFilledInput-input::placeholder": { textAlign: "right" },
+                  "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
+                    borderBottom: "none",
+                  },
+                }}
               />
             </Stack>
 
@@ -190,7 +238,31 @@ const ResetPasswordPage = () => {
                 placeholder="أدخل كلمة مرور جديدة"
                 fullWidth
                 InputProps={{ disableUnderline: true }}
-                sx={filledInputSx}
+                error={!!errors.password_confirmation}
+                helperText={errors.password_confirmation}
+                sx={{
+                  "& .MuiFilledInput-root": {
+                    bgcolor: "#ECF1F6",
+                    borderRadius: "15px",
+                    height: 48,
+                    p: 0,
+                    boxShadow: "none",
+                    border: !!errors.password_confirmation ? "1.5px solid #d32f2f" : "none",
+                    transition: "border 0.2s",
+                  },
+                  "& .MuiFilledInput-input": {
+                    textAlign: "right",
+                    padding: "0 16px",
+                    lineHeight: "48px",
+                    fontFamily: "Cairo",
+                    fontSize: "16px",
+                    fontWeight: 500,
+                  },
+                  "& .MuiFilledInput-input::placeholder": { textAlign: "right" },
+                  "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
+                    borderBottom: "none",
+                  },
+                }}
               />
             </Stack>
 

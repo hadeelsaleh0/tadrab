@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Mail\ResetPasswordCodeMail;
 
 class ForgotPasswordController extends Controller
 {
@@ -18,9 +19,7 @@ class ForgotPasswordController extends Controller
         $code = rand(100000, 999999);
         Cache::put('reset_code_' . $email, $code, now()->addMinutes(10));
 
-        Mail::raw("رمز التحقق لإعادة تعيين كلمة المرور: $code", function($msg) use ($email) {
-            $msg->to($email)->subject('رمز التحقق');
-        });
+        \Mail::to($email)->send(new \App\Mail\ResetPasswordCodeMail($code));
 
         return response()->json(['message' => 'تم إرسال الكود إلى بريدك الإلكتروني']);
     }

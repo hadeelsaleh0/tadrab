@@ -1,5 +1,5 @@
 // frontend/src/pages/VerifyCodePage.jsx
-import React, { useMemo, useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Box, Stack, Typography, Button, TextField, Link, Alert } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -48,6 +48,10 @@ const VerifyCodePage = () => {
     const t = setInterval(() => setResendCd(s => s - 1), 1000);
     return () => clearInterval(t);
   }, [resendCd]);
+
+  useEffect(() => {
+    document.title = "رمز التحقق";
+  }, []);
 
   const setDigit = (idx, val) => {
     setDigits(prev => {

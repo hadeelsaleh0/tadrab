@@ -1,4 +1,8 @@
+
 import React, { useRef, useState } from "react";
+
+import React, { useEffect, useRef, useState } from "react";
+
 import {
   Box,
   Stack,
@@ -12,10 +16,11 @@ import {
   InputAdornment,
   useMediaQuery,
   useTheme,
+  Alert,
 } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 
-const SignInPage = () => {
+export default function SignInPage(props) {
   const theme = useTheme();
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
   const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
@@ -55,6 +60,7 @@ const SignInPage = () => {
     },
   };
 
+
   const validate = (payload) => {
     const e = { email: "", password: "" };
     if (!payload.email.trim()) e.email = "البريد الإلكتروني مطلوب";
@@ -67,9 +73,25 @@ const SignInPage = () => {
   const handleSubmit = async (evt) => {
     evt.preventDefault();
     const fd = new FormData(evt.currentTarget);
+
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg("");
+    const fd = new FormData(e.currentTarget);
+    const email = (fd.get("email") || "").toString();
+    const password = (fd.get("password") || "").toString();
+
+    // تحقق من الحقول الفارغة
+    if (!email.trim() || !password.trim()) {
+      setErrorMsg("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
+      return;
+    }
+
     const payload = {
-      email: (fd.get("email") || "").toString(),
-      password: (fd.get("password") || "").toString(),
+      email,
+      password,
       remember: fd.get("remember") != null,
     };
 
@@ -83,7 +105,7 @@ const SignInPage = () => {
     }
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/login", {
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -91,29 +113,43 @@ const SignInPage = () => {
       });
 
       if (res.status === 422) {
+
         const data = await res.json();
         // لو السيرفر رجّع أخطاء، اعرضها بشكل بسيط
         const firstServerError =
           Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
         alert(firstServerError);
+
+        setErrorMsg("يرجى تعبئة جميع الحقول بشكل صحيح.");
+
         return;
       }
       if (res.status === 401) {
-        alert("بيانات الدخول غير صحيحة");
+        setErrorMsg("بيانات الدخول غير صحيحة.");
         return;
       }
       if (!res.ok) {
-        const msg = await res.text();
-        alert(msg || `حدث خطأ غير متوقع (${res.status})`);
+        setErrorMsg("حدث خطأ غير متوقع.");
         return;
       }
 
       navigate("/verify-code", { replace: true });
     } catch (err) {
-      console.error(err);
-      alert("تعذّر الاتصال بالخادم");
+      setErrorMsg("تعذّر الاتصال بالخادم.");
     }
   };
+
+
+  const togglePassword = () => {
+    if (!pwdRef.current) return;
+    pwdRef.current.type =
+      pwdRef.current.type === "password" ? "text" : "password";
+  };
+
+  useEffect(() => {
+    document.title = "تسجيل الدخول";
+  }, []);
+
 
   return (
     <Box
@@ -261,9 +297,15 @@ const SignInPage = () => {
           </Typography>
         </Stack>
 
+        {/* رسالة الخطأ العامة فقط للأخطاء من السيرفر أو الحقول الفارغة */}
+        {errorMsg && (
+          <Alert severity="error" sx={{ mb: 2, fontFamily: "Cairo" }}>
+            {errorMsg}
+          </Alert>
+        )}
+
         <Box component="form" onSubmit={handleSubmit} noValidate width="100%">
           <Stack spacing={isSmDown ? 2 : 4} width="100%">
-            {/* البريد */}
             <Stack spacing={1.5}>
               <Typography
                 color="#000000cc"
@@ -290,7 +332,6 @@ const SignInPage = () => {
               />
             </Stack>
 
-            {/* كلمة المرور */}
             <Stack spacing={1.5}>
               <Typography
                 color="#000000cc"
@@ -316,6 +357,7 @@ const SignInPage = () => {
                     px: 1,
                   },
                 }}
+
                 InputProps={{
                   disableUnderline: true,
                   endAdornment: (
@@ -342,6 +384,46 @@ const SignInPage = () => {
             </Stack>
 
             {/* تذكّرني / نسيت كلمة المرور */}
+
+              >
+                <TextField
+                  name="password"
+                  type="password"
+                  variant="filled"
+                  placeholder="أدخل كلمة المرور"
+                  autoComplete="current-password"
+                  required
+                  fullWidth
+                  inputRef={pwdRef}
+                  InputProps={{ disableUnderline: true }}
+                  inputProps={{ dir: "rtl" }}
+                  sx={{
+                    "& .MuiFilledInput-root": { bgcolor: "transparent", height: "100%", p: 0 },
+                    "& .MuiFilledInput-input": {
+                      padding: "0 16px",
+                      lineHeight: `${fieldH}px`,
+                      fontFamily: "Cairo",
+                      fontSize: isSmDown ? "15px" : "16px",
+                      fontWeight: 500,
+                    },
+                    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
+                      borderBottom: "none",
+                    },
+                    "& .MuiFilledInput-input::placeholder": {
+                      textAlign: "right",
+                    },
+                  }}
+                />
+                <IconButton aria-label="إظهار/إخفاء كلمة المرور" onClick={togglePassword}>
+                  <img
+                    src="/images/eye-icon.png"
+                    alt="Toggle Password"
+                    style={{ width: isSmDown ? "20px" : "22px", height: isSmDown ? "18px" : "20px" }}
+                  />
+                </IconButton>
+              </Box>
+            </Stack>
+
             <Box
               sx={{
                 display: "flex",
@@ -411,4 +493,9 @@ const SignInPage = () => {
   );
 };
 
+
 export default SignInPage;
+
+
+
+
