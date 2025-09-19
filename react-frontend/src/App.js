@@ -8,10 +8,10 @@ import Home from "./pages/Home";
 import OpportunitiesPage from "./pages/OpportunitiesPage";
 
 
-import VerifyCode from "./pages/VerifyCode"; 
 import RegisterPage from "./pages/RegisterPage";
 import StudentForm from "./pages/StudentForm";  
 import CompanyForm from "./pages/CompanyForm";  
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 
 function App() {
