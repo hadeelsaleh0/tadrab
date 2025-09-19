@@ -42,7 +42,7 @@ const SignInPage = () => {
     "& .MuiFilledInput-input": {
       textAlign: "right",
       padding: "0 16px",
-      lineHeight: ${fieldH}px,
+      lineHeight: `${fieldH}px`,
       fontFamily: "Cairo",
       fontSize: isSmDown ? "15px" : "16px",
       fontWeight: 500,
@@ -104,7 +104,7 @@ const SignInPage = () => {
       }
       if (!res.ok) {
         const msg = await res.text();
-        alert(msg || حدث خطأ غير متوقع (${res.status}));
+        alert(msg || `حدث خطأ غير متوقع (${res.status})`);
         return;
       }
 
@@ -247,7 +247,7 @@ const SignInPage = () => {
             <img
               src="/images/logo.png"
               alt="Tadrab Logo"
-              style={{ width: ${logoPx}px, height: ${logoPx}px, objectFit: "contain" }}
+              style={{ width: `${logoPx}px`, height: `${logoPx}px`, objectFit: "contain" }}
             />
           )}
           <Typography
