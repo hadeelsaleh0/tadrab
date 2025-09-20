@@ -22,6 +22,7 @@ import MenuItem from "@mui/material/MenuItem";
 import IconButton from "@mui/material/IconButton";
 import AddIcon from "@mui/icons-material/Add";
 import MenuIcon from "@mui/icons-material/Menu";
+import CloseIcon from '@mui/icons-material/Close';
 import useMediaQuery from "@mui/material/useMediaQuery";
 import Drawer from "@mui/material/Drawer";
 
@@ -712,7 +713,7 @@ function Sidebar({ onClose }) {
           sx={{ position: "absolute", top: 12, left: 12 }}
           onClick={onClose}
         >
-          <MenuIcon />
+          <CloseIcon />
         </IconButton>
       )}
       <CardContent sx={{ width: "100%", p: 0 }}>

@@ -88,28 +88,9 @@ const ForgetPassword = () => {
   const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
 
   const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
-  const fieldH = isSmDown ? 46 : 52;
+  // ...existing code...
 
-  const filledInputSx = {
-    "& .MuiFilledInput-root": {
-      bgcolor: "#ECF1F6",
-      borderRadius: "15px",
-      height: fieldH,
-      p: 0,
-    },
-    "& .MuiFilledInput-input": {
-      textAlign: "right",
-      padding: "0 16px",
-      lineHeight: `${fieldH}px`,
-      fontFamily: "Cairo",
-      fontSize: isSmDown ? "15px" : "16px",
-      fontWeight: 500,
-    },
-    "& .MuiFilledInput-input::placeholder": { textAlign: "right" },
-    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
-      borderBottom: "none",
-    },
-  };
+
 
   const [serverError, setServerError] = React.useState("");
   const [emailError, setEmailError] = React.useState(""); // أضف هذا

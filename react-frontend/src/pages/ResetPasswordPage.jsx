@@ -80,27 +80,7 @@ const ResetPasswordPage = () => {
     }
   };
 
-  const filledInputSx = {
-    "& .MuiFilledInput-root": {
-      bgcolor: "#ECF1F6",
-      borderRadius: "15px",
-      height: 48,
-      p: 0,
-      boxShadow: "none",
-    },
-    "& .MuiFilledInput-input": {
-      textAlign: "right",
-      padding: "0 16px",
-      lineHeight: "48px",
-      fontFamily: "Cairo",
-      fontSize: "16px",
-      fontWeight: 500,
-    },
-    "& .MuiFilledInput-input::placeholder": { textAlign: "right" },
-    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
-      borderBottom: "none",
-    },
-  };
+
 
   return (
     <Box sx={{
