@@ -4,15 +4,16 @@ import SignInPage from "./pages/SignInPage";
 import ForgetPassword from "./pages/ForgetPassword";
 import VerifyCode from "./pages/VerifyCode";
 import Home from "./pages/Home";
-import OpportunitiesPage from "./pages/OpportunitiesPage";
+import OpportunitiesPage from "./pages/Company/OpportunitiesPage";
 import RegisterPage from "./pages/RegisterPage";
 import StudentForm from "./pages/StudentForm";
 import CompanyForm from "./pages/CompanyForm";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import Layout from "./Layout";
-import DistinguishedPage from "./pages/DistinguishedPage";
-import CompanyAccountPage from "./pages/CompanyAccountPage";
-import TraineesPage from "./pages/TraineesPage";
+import DistinguishedPage from "./pages/Company/DistinguishedPage";
+import CompanyAccountPage from "./pages/Company/CompanyAccountPage";
+import TraineesPage from "./pages/Company/TraineesPage";
+import RequestsPage from "./pages/Company/RequestsPage";
 
 function App() {
   return (
@@ -30,11 +31,12 @@ function App() {
         {/* صفحات مع سايدبار */}
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
-          <Route path="/home" element={<Home />} />
+          <Route path="/home" element={<Home />} /> {/* أضف هذا السطر */}
           <Route path="/opportunities" element={<OpportunitiesPage />} />
           <Route path="/distinguished" element={<DistinguishedPage />} />
           <Route path="/account" element={<CompanyAccountPage />} />
           <Route path="/trainees" element={<TraineesPage />} />
+          <Route path="/requests" element={<RequestsPage />} />
         </Route>
       </Routes>
     </Router>

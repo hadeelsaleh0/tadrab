@@ -1,4 +1,4 @@
-import Sidebar from "./pages/Sidebar";
+import Sidebar from "./pages/Company/Sidebar";
 import { Outlet } from "react-router-dom";
 import Box from "@mui/material/Box";
 

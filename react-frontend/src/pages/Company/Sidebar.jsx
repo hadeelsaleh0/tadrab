@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Card from "@mui/material/Card";
 import Avatar from "@mui/material/Avatar";
 import Typography from "@mui/material/Typography";
@@ -11,6 +11,18 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 
 export default function Sidebar({ onClose }) {
   const isMobile = useMediaQuery("(max-width:900px)");
+  const location = useLocation();
+
+  // قائمة الروابط
+  const links = [
+    { to: "/home", label: "الرئيسية" },
+    { to: "/opportunities", label: "الفرص" },
+    { to: "/requests", label: "الطلبات" },
+    { to: "/trainees", label: "المتدربين" },
+    { to: "/distinguished", label: "المتميزين" },
+    { to: "/account", label: "حسابي" },
+  ];
+
   return (
     <Card
       sx={{
@@ -66,55 +78,48 @@ export default function Sidebar({ onClose }) {
       </Typography>
       <Box sx={{ width: "100%", mt: 4 }}>
         <Box sx={{ px: 3 }}>
-          <Link to="/home" style={{ textDecoration: "none" }}>
-            <Typography sx={{ py: 1.5, fontWeight: 700, color: "#317B74", fontFamily: "Cairo", borderRadius: 2, bgcolor: "#E5F6F3", mb: 1, textAlign: "center" }}>
-              الرئيسية
-            </Typography>
-          </Link>
-          <Link to="/opportunities" style={{ textDecoration: "none" }}>
-            <Typography sx={{ py: 1.5, fontWeight: 700, color: "#317B74", fontFamily: "Cairo", borderRadius: 2, bgcolor: "#E5F6F3", mb: 1, textAlign: "center" }}>
-              الفرص
-            </Typography>
-          </Link>
-          <Link to="/requests" style={{ textDecoration: "none" }}>
-            <Typography sx={{ py: 1.5, fontWeight: 700, color: "#317B74", fontFamily: "Cairo", borderRadius: 2, bgcolor: "#E5F6F3", mb: 1, textAlign: "center" }}>
-              الطلبات
-            </Typography>
-          </Link>
-          <Link to="/trainees" style={{ textDecoration: "none" }}>
-            <Typography sx={{ py: 1.5, fontWeight: 700, color: "#317B74", fontFamily: "Cairo", borderRadius: 2, bgcolor: "#E5F6F3", mb: 1, textAlign: "center" }}>
-              المتدربين
-            </Typography>
-          </Link>
-          <Link to="/distinguished" style={{ textDecoration: "none" }}>
-            <Typography sx={{
-              py: 1.5,
-              fontWeight: 700,
-              color: "#317B74",
-              fontFamily: "Cairo",
-              borderRadius: 2,
-              bgcolor: "#E5F6F3",
-              mb: 1,
-              textAlign: "center",
-            }}>
-              المتميزين
-            </Typography>
-          </Link>
-          <Link to="/account" style={{ textDecoration: "none" }}>
-            <Typography sx={{
-              py: 1.5,
-              fontWeight: 700,
-              color: "#fff",
-              fontFamily: "Cairo",
-              borderRadius: 2,
-              bgcolor: "#1C8379",
-              mb: 1,
-              textAlign: "center",
-              border: "2px solid #1C8379"
-            }}>
-              حسابي
-            </Typography>
-          </Link>
+          {links.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              style={{ textDecoration: "none" }}
+            >
+              <Typography
+                sx={{
+                  py: 1.5,
+                  fontWeight: 700,
+                  fontFamily: "Cairo",
+                  borderRadius: 2,
+                  mb: 1,
+                  textAlign: "center",
+                  bgcolor:
+                    location.pathname === link.to
+                      ? "#1C8379"
+                      : "#E5F6F3",
+                  color:
+                    location.pathname === link.to
+                      ? "#fff"
+                      : "#317B74",
+                  border:
+                    location.pathname === link.to
+                      ? "2px solid #1C8379"
+                      : "none",
+                  transition: "all 0.2s",
+                  boxShadow:
+                    location.pathname === link.to
+                      ? "0 2px 8px #1C837933"
+                      : "none",
+                  cursor: "pointer",
+                  "&:hover": {
+                    bgcolor: "#1C8379",
+                    color: "#fff",
+                  },
+                }}
+              >
+                {link.label}
+              </Typography>
+            </Link>
+          ))}
         </Box>
       </Box>
       <Box sx={{ width: "100%", mt: 4, display: "flex", justifyContent: "center" }}>
