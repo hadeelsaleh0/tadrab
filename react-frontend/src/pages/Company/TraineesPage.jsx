@@ -52,7 +52,7 @@ export default function TraineesPage() {
   return (
     <Box
       sx={{
-        bgcolor: "#F8FAFC", // أضف الخلفية مثل باقي الصفحات
+        bgcolor: "#E9F8F6", 
         minHeight: "100vh",
         mt: 4,
         px: { xs: 1, md: 4 },

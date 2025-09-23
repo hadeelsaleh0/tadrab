@@ -1,19 +1,34 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import Card from "@mui/material/Card";
-import Avatar from "@mui/material/Avatar";
-import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
+import {
+  Card, Avatar, Typography, Box, Button,
+  IconButton, Drawer, useMediaQuery
+} from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import CloseIcon from "@mui/icons-material/Close";
 
-export default function Sidebar({ onClose }) {
+
+
+export default function Sidebar({ mode = "auto" }) {
   const isMobile = useMediaQuery("(max-width:900px)");
   const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // قائمة الروابط
+
+  React.useEffect(() => {
+    if (drawerOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [drawerOpen]);
+
+ 
+  const isOverlay = mode === "overlay" || (mode === "auto" && isMobile);
+
   const links = [
     { to: "/home", label: "الرئيسية" },
     { to: "/opportunities", label: "الفرص" },
@@ -23,15 +38,12 @@ export default function Sidebar({ onClose }) {
     { to: "/account", label: "حسابي" },
   ];
 
-  return (
+  // This is the actual content of the sidebar
+  const sidebarContent = (
     <Card
       sx={{
-        borderRadius: 4,
-        position: isMobile ? "relative" : "fixed",
-        top: isMobile ? undefined : 0,
-        right: isMobile ? undefined : 0,
-        height: isMobile ? "100%" : "100vh",
-        width: isMobile ? "100%" : 320,
+        borderRadius: isOverlay ? 4 : 0, // No radius when static
+        width: 320,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -40,108 +52,106 @@ export default function Sidebar({ onClose }) {
         px: 0,
         m: 0,
         zIndex: 1200,
-        bgcolor: "#F8FAFC",
+        bgcolor: "#1C8379",
         boxShadow: "0 4px 24px #1C837933",
+        minHeight: "100vh",
+        position: "relative",
       }}
     >
-      {isMobile && (
+      {isOverlay && (
         <IconButton
           sx={{ position: "absolute", top: 12, left: 12 }}
-          onClick={onClose}
+          onClick={() => setDrawerOpen(false)}
+          aria-label="close menu"
         >
-          <MenuIcon />
+          <CloseIcon />
         </IconButton>
       )}
+
       <Avatar
-        sx={{
-          width: 70,
-          height: 70,
-          bgcolor: "#E5E7EB",
-          mx: "auto",
-          boxShadow: "0 2px 8px #317B7444",
-        }}
+        sx={{ width: 70, height: 70, bgcolor: "#E5E7EB", mx: "auto", boxShadow: "0 2px 8px #317B7444" }}
       />
       <Typography
         variant="body1"
-        color="#317B74"
-        sx={{
-          textAlign: "center",
-          width: "100%",
-          fontFamily: "Cairo",
-          fontWeight: 700,
-          fontSize: 18,
-          letterSpacing: "1px",
-          mt: 2,
-        }}
+        color="#fff"
+        sx={{ textAlign: "center", width: "100%", fontFamily: "Cairo", fontWeight: 900, fontSize: 28, letterSpacing: "1px", mt: 2 }}
       >
         اسم الشركة
       </Typography>
-      <Box sx={{ width: "100%", mt: 4 }}>
-        <Box sx={{ px: 3 }}>
-          {links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              style={{ textDecoration: "none" }}
+
+      <Box sx={{ width: "100%", mt: 4, px: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {links.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            style={{ textDecoration: "none" }}
+            onClick={() => isOverlay && setDrawerOpen(false)}
+          >
+            <Typography
+              sx={{
+                py: 1.5,
+                fontWeight: 700,
+                fontFamily: "Cairo",
+                borderRadius: 2,
+                textAlign: "center",
+                bgcolor: location.pathname === link.to ? "#fff" : "#E9F8F6",
+                color: location.pathname === link.to ? "#1C8379" : "#1C8379",
+                boxShadow: '0 1px 4px #fff3',
+                transition: "all 0.2s",
+                "&:hover": { bgcolor: "#fff", color: "#1C8379" },
+              }}
             >
-              <Typography
-                sx={{
-                  py: 1.5,
-                  fontWeight: 700,
-                  fontFamily: "Cairo",
-                  borderRadius: 2,
-                  mb: 1,
-                  textAlign: "center",
-                  bgcolor:
-                    location.pathname === link.to
-                      ? "#1C8379"
-                      : "#E5F6F3",
-                  color:
-                    location.pathname === link.to
-                      ? "#fff"
-                      : "#317B74",
-                  border:
-                    location.pathname === link.to
-                      ? "2px solid #1C8379"
-                      : "none",
-                  transition: "all 0.2s",
-                  boxShadow:
-                    location.pathname === link.to
-                      ? "0 2px 8px #1C837933"
-                      : "none",
-                  cursor: "pointer",
-                  "&:hover": {
-                    bgcolor: "#1C8379",
-                    color: "#fff",
-                  },
-                }}
-              >
-                {link.label}
-              </Typography>
-            </Link>
-          ))}
-        </Box>
+              {link.label}
+            </Typography>
+          </Link>
+        ))}
       </Box>
-      <Box sx={{ width: "100%", mt: 4, display: "flex", justifyContent: "center" }}>
+      <Box sx={{ width: "100%", mt: 6, display: "flex", justifyContent: "center" }}>
         <Button
           variant="contained"
           sx={{
-            borderRadius: 3,
-            fontWeight: 900,
-            width: "80%",
-            fontFamily: "Cairo",
-            fontSize: 18,
-            bgcolor: "#317B74",
-            boxShadow: "0 2px 8px #317B7444",
-            py: 1.5,
-            letterSpacing: "1px",
-            color: "#fff",
-            "&:hover": { bgcolor: "#245e5a" },
+            borderRadius: 3, fontWeight: 900, width: "80%", fontFamily: "Cairo", fontSize: 20,
+            bgcolor: "#E9F8F6", boxShadow: "0 2px 8px #1C837944", py: 2,
+            color: "#1C8379", "&:hover": { bgcolor: "#fff", color: "#1C8379" },
+            mt: 0,
           }}
         >
           تسجيل الخروج
         </Button>
       </Box>
     </Card>
+  );
+
+  // If it's an overlay, return the hamburger icon and the Drawer
+  if (isOverlay) {
+    return (
+      <>
+        <IconButton
+          sx={{
+            position: "fixed", top: 20, right: 20, zIndex: 1300,
+            bgcolor: "#1C8379", color: "#fff", "&:hover": { bgcolor: "#15645d" },
+          }}
+          onClick={() => setDrawerOpen(true)}
+          aria-label="open menu"
+        >
+          <MenuIcon />
+        </IconButton>
+        <Drawer
+          anchor="right"
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          PaperProps={{ sx: { bgcolor: "transparent", boxShadow: "none" } }}
+        >
+          {sidebarContent}
+        </Drawer>
+      </>
+    );
+  }
+
+  // If it's static (desktop), return the sidebar content directly
+  return (
+    <Box sx={{ width: 320, flexShrink: 0, position: "relative" }}>
+      {sidebarContent}
+    </Box>
   );
 }

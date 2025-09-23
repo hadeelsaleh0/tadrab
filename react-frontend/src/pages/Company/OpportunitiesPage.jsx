@@ -4,7 +4,6 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Pagination from "@mui/material/Pagination"; 
 import Avatar from "@mui/material/Avatar";
 import Switch from "@mui/material/Switch";
@@ -16,7 +15,6 @@ import DialogActions from "@mui/material/DialogActions";
 import TextField from "@mui/material/TextField";
 import DialogContentText from "@mui/material/DialogContentText";
 import MenuItem from "@mui/material/MenuItem";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import AddIcon from "@mui/icons-material/Add";
 
 export default function OpportunitiesPage() {
@@ -141,14 +139,16 @@ export default function OpportunitiesPage() {
     <Box
       sx={{
         mt: 4,
-        px: { xs: 1, md: 4 }, // زود الحواف الداخلية
+        px: { xs: 1, md: 4 },
         fontFamily: "Cairo, sans-serif",
         width: "100%",
         display: "flex",
         flexDirection: "column",
-        alignItems: "center", // وسط الصفحة
-        maxWidth: 1100, // عرض مناسب للمحتوى
-        mx: "auto",     // يجعل المحتوى في وسط الصفحة
+        alignItems: "center",
+        maxWidth: 1100,
+        mx: "auto",
+        bgcolor: "#E9F8F6",
+        minHeight: '100vh',
       }}
     >
       {/* العنوان والزر */}
@@ -161,7 +161,7 @@ export default function OpportunitiesPage() {
           mb: 4,
           mt: 0,
           position: "relative",
-          width: "100%", // اجعل العنوان والزر بعرض المحتوى
+          width: "100%", 
         }}
       >
         <Typography
@@ -224,37 +224,44 @@ export default function OpportunitiesPage() {
         ))}
         {/* تنسيق عداد الصفحات */}
         <Box sx={{
+          width: "100%",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
           py: 2,
-          bgcolor: "#fff",
-          borderRadius: 3,
-          boxShadow: "0 2px 8px #0001",
-          mx: "auto",
-          width: { xs: "100%", sm: "fit-content" },
         }}>
-          <Pagination
-            count={pageCount}
-            page={page}
-            onChange={(_, val) => setPage(val)}
-            siblingCount={1}
-            boundaryCount={1}
-            color="primary"
-            shape="rounded"
-            sx={{
-              "& .MuiPaginationItem-root": {
-                fontFamily: "Cairo",
-                fontWeight: 700,
-                fontSize: { xs: "15px", md: "18px" },
-                color: "#317B74",
-                "&.Mui-selected": {
-                  bgcolor: "#1C8379",
-                  color: "#fff",
+          <Box sx={{
+            bgcolor: "#fff",
+            borderRadius: 3,
+            boxShadow: "0 2px 8px #0001",
+            width: "fit-content",
+            px: { xs: 2, sm: 4 },
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}>
+            <Pagination
+              count={pageCount}
+              page={page}
+              onChange={(_, val) => setPage(val)}
+              siblingCount={1}
+              boundaryCount={1}
+              color="primary"
+              shape="rounded"
+              sx={{
+                "& .MuiPaginationItem-root": {
+                  fontFamily: "Cairo",
+                  fontWeight: 700,
+                  fontSize: { xs: "15px", md: "18px" },
+                  color: "#317B74",
+                  "&.Mui-selected": {
+                    bgcolor: "#1C8379",
+                    color: "#fff",
+                  },
                 },
-              },
-            }}
-          />
+              }}
+            />
+          </Box>
         </Box>
       </Stack>
 
@@ -494,9 +501,9 @@ export default function OpportunitiesPage() {
   );
 }
 
-// كارد الفرصة بتنسيق مبهر
+// كارد الفرصة
 function OpportunityCard({ title, description, statusOpen, onToggleStatus, onDetails }) {
-  const isMobile = useMediaQuery("(max-width:700px)");
+  const isMobile = false; 
 
   return (
     <Card sx={{

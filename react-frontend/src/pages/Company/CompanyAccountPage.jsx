@@ -1,149 +1,12 @@
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
 import Avatar from "@mui/material/Avatar";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import IconButton from "@mui/material/IconButton";
 import EditIcon from "@mui/icons-material/Edit";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import Drawer from "@mui/material/Drawer";
-import MenuIcon from "@mui/icons-material/Menu";
-import { Link } from "react-router-dom";
 
-// Sidebar component (نفس باقي الصفحات)
-function Sidebar({ onClose }) {
-  const isMobile = useMediaQuery("(max-width:900px)");
-  return (
-    <Card
-      sx={{
-        borderRadius: 4,
-        position: isMobile ? "relative" : "fixed",
-        top: isMobile ? undefined : 0,
-        right: isMobile ? undefined : 0,
-        height: isMobile ? "100%" : "100vh",
-        width: isMobile ? "100%" : 320,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        boxSizing: "border-box",
-        py: 4,
-        px: 0,
-        m: 0,
-        zIndex: 1200,
-        bgcolor: "#F8FAFC",
-        boxShadow: "0 4px 24px #1C837933",
-      }}
-    >
-      {isMobile && (
-        <IconButton
-          sx={{ position: "absolute", top: 12, left: 12 }}
-          onClick={onClose}
-        >
-          <MenuIcon />
-        </IconButton>
-      )}
-      <Avatar
-        sx={{
-          width: 70,
-          height: 70,
-          bgcolor: "#E5E7EB",
-          mx: "auto",
-          boxShadow: "0 2px 8px #317B7444",
-        }}
-      />
-      <Typography
-        variant="body1"
-        color="#317B74"
-        sx={{
-          textAlign: "center",
-          width: "100%",
-          fontFamily: "Cairo",
-          fontWeight: 700,
-          fontSize: 18,
-          letterSpacing: "1px",
-          mt: 2,
-        }}
-      >
-        welcome company name
-      </Typography>
-      <Box sx={{ width: "100%", mt: 4 }}>
-        <Box sx={{ px: 3 }}>
-          <Link to="/home" style={{ textDecoration: "none" }}>
-            <Typography sx={{ py: 1.5, fontWeight: 700, color: "#317B74", fontFamily: "Cairo", borderRadius: 2, bgcolor: "#E5F6F3", mb: 1, textAlign: "center" }}>
-              الرئيسية
-            </Typography>
-          </Link>
-          <Link to="/opportunities" style={{ textDecoration: "none" }}>
-            <Typography sx={{ py: 1.5, fontWeight: 700, color: "#317B74", fontFamily: "Cairo", borderRadius: 2, bgcolor: "#E5F6F3", mb: 1, textAlign: "center" }}>
-              الفرص
-            </Typography>
-          </Link>
-          <Link to="/requests" style={{ textDecoration: "none" }}>
-            <Typography sx={{ py: 1.5, fontWeight: 700, color: "#317B74", fontFamily: "Cairo", borderRadius: 2, bgcolor: "#E5F6F3", mb: 1, textAlign: "center" }}>
-              الطلبات
-            </Typography>
-          </Link>
-          <Link to="/trainees" style={{ textDecoration: "none" }}>
-            <Typography sx={{ py: 1.5, fontWeight: 700, color: "#317B74", fontFamily: "Cairo", borderRadius: 2, bgcolor: "#E5F6F3", mb: 1, textAlign: "center" }}>
-              المتدربين
-            </Typography>
-          </Link>
-          <Link to="/distinguished" style={{ textDecoration: "none" }}>
-            <Typography sx={{
-              py: 1.5,
-              fontWeight: 700,
-              color: "#317B74",
-              fontFamily: "Cairo",
-              borderRadius: 2,
-              bgcolor: "#E5F6F3",
-              mb: 1,
-              textAlign: "center",
-            }}>
-              المتميزين
-            </Typography>
-          </Link>
-          <Link to="/account" style={{ textDecoration: "none" }}>
-            <Typography sx={{
-              py: 1.5,
-              fontWeight: 700,
-              color: "#fff",
-              fontFamily: "Cairo",
-              borderRadius: 2,
-              bgcolor: "#1C8379",
-              mb: 1,
-              textAlign: "center",
-              border: "2px solid #1C8379"
-            }}>
-              حسابي
-            </Typography>
-          </Link>
-        </Box>
-      </Box>
-      <Box sx={{ width: "100%", mt: 4, display: "flex", justifyContent: "center" }}>
-        <Button
-          variant="contained"
-          sx={{
-            borderRadius: 3,
-            fontWeight: 900,
-            width: "80%",
-            fontFamily: "Cairo",
-            fontSize: 18,
-            bgcolor: "#317B74",
-            boxShadow: "0 2px 8px #317B7444",
-            py: 1.5,
-            letterSpacing: "1px",
-            color: "#fff",
-            "&:hover": { bgcolor: "#245e5a" },
-          }}
-        >
-          تسجيل الخروج
-        </Button>
-      </Box>
-    </Card>
-  );
-}
 
 export default function CompanyAccountPage() {
   const [company, setCompany] = useState({
@@ -170,8 +33,6 @@ export default function CompanyAccountPage() {
     // هنا يمكنك إرسال البيانات للباك اند
   };
 
-  const isMobile = useMediaQuery("(max-width:1658px)");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <Box
@@ -180,74 +41,21 @@ export default function CompanyAccountPage() {
         bgcolor: "#F8FAFC",
         minHeight: "100vh",
         py: 4,
-        px: { xs: 0.5, md: 2 },
+        px: 1,
         fontFamily: "Cairo, system-ui, sans-serif",
-        display: "flex",
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "flex-start",
-        gap: { xs: 0.5, md: 4 },
+        width: '100%'
       }}
     >
-      {/* زر الهامبرغر في الشاشات الصغيرة */}
-      {isMobile && (
-        <IconButton
-          sx={{
-            position: "fixed",
-            top: 24,
-            right: 24,
-            zIndex: 1300,
-            bgcolor: "#317B74",
-            color: "#fff",
-            "&:hover": { bgcolor: "#245e5a" },
-          }}
-          onClick={() => setSidebarOpen(true)}
-        >
-          <MenuIcon fontSize="large" />
-        </IconButton>
-      )}
-
-      {/* السايدبار في الشاشات الكبيرة فقط */}
-      {!isMobile && (
-        <Box
-          sx={{
-            flex: "0 0 220px",
-            maxWidth: 240,
-            minWidth: 180,
-            mr: 0,
-            position: "sticky",
-            top: 32,
-            height: "fit-content",
-          }}
-        >
-          <Sidebar />
-        </Box>
-      )}
-
-      {/* Drawer للسايدبار في الشاشات الصغيرة */}
-      <Drawer
-        anchor="right"
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        PaperProps={{
-          sx: {
-            width: 260,
-            bgcolor: "#fff",
-            borderRadius: 0,
-            boxShadow: 3,
-          },
-        }}
-      >
-        <Sidebar onClose={() => setSidebarOpen(false)} />
-      </Drawer>
-
       {/* محتوى الصفحة الرئيسية */}
       <Box
         sx={{
-          flex: "1 1 0",
-          maxWidth: 900, // كبر عرض الكارد
-          minWidth: { xs: "100%", md: "0" },
-          mx: "auto",
+          width: '100%',
+          bgcolor: "#fff",
+          borderRadius: 4,
+          boxShadow: "0 4px 24px #1C837933",
+          p: { xs: 2, md: 6 },
+          fontFamily: "Cairo, sans-serif",
+          mt: 2,
         }}
       >
         <Box
@@ -255,7 +63,7 @@ export default function CompanyAccountPage() {
             bgcolor: "#fff",
             borderRadius: 4,
             boxShadow: "0 4px 24px #1C837933",
-            p: { xs: 2, md: 6 }, // كبر الحواف الداخلية
+            p: { xs: 2, md: 6 }, 
             fontFamily: "Cairo, sans-serif",
             mt: 2,
           }}
@@ -264,7 +72,7 @@ export default function CompanyAccountPage() {
             <Avatar
               src={company.img}
               sx={{
-                width: 140, // كبر الصورة
+                width: 140, 
                 height: 140,
                 bgcolor: "#E5E7EB",
                 mb: 2,
