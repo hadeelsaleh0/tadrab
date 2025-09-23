@@ -34,7 +34,7 @@ function DistinguishedCard({ studentName, description, trainingType, companyName
       }}
     >
       <Box sx={{ display: "flex", flexDirection: "row", alignItems: "flex-start", gap: 2 }}>
-        <Avatar src={studentImg} sx={{ width: isMobile ? 56 : 72, height: isMobile ? 56 : 72, border: "2px solid #1C8379" }} />
+  <Avatar src={studentImg} sx={{ width: isMobile ? 56 : 72, height: isMobile ? 56 : 72, border: "2px solid #FF9D01" }} />
         <Box sx={{ flex: 1, textAlign: "right" }}>
           <Typography fontWeight={900} color="#1C8379" sx={{ fontSize: { xs: "17px", md: "24px" } }}>
             {studentName}
