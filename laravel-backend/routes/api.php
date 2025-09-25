@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Company\CompanyController;
 use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Company\OpportunitiesController;
+use App\Http\Controllers\Company\RequestsController;
 
 Route::post('/login', [AuthController::class , 'login']);
 Route::get('/users' ,[ UserController::class,'index']);
@@ -21,4 +22,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/opportunities', [OpportunitiesController::class, 'store']);
     Route::put('/opportunities/{id}', [OpportunitiesController::class, 'update']);
     Route::get('/company', [CompanyController::class, 'info']);
+    Route::get('/requests', [RequestsController::class, 'index']);
 });

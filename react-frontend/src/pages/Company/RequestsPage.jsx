@@ -15,21 +15,53 @@ import TableRow from "@mui/material/TableRow";
 function Th({ children }) { return <TableCell sx={{ fontWeight: 700, bgcolor: "#F9FAFB", fontFamily: "Cairo" }}>{children}</TableCell>; }
 function Td({ children }) { return <TableCell sx={{ py: 1.5, fontFamily: "Cairo" }}>{children}</TableCell>; }
 
-function makeFakeRows(total, perPage, page) {
-  const start = (page - 1) * perPage + 1;
-  const len = Math.min(perPage, Math.max(0, total - start + 1));
-  return Array.from({ length: len }, (_, i) => ({ id: start + i, studentId: `2025${String(start + i).padStart(4, "0")}`, name: `اسم الطالب ${start + i}`, email: `student${start + i}@univ.edu` }));
-}
-
 export default function RequestsPage() {
-  const total = 23;
   const perPage = 5;
   const [page, setPage] = React.useState(1);
-  const pageRows = React.useMemo(() => makeFakeRows(total, perPage, page), [total, perPage, page]);
-  const pageCount = Math.ceil(total / perPage);
-
+  const [requests, setRequests] = React.useState([]);
   const [search, setSearch] = React.useState("");
   const [filter, setFilter] = React.useState("");
+  const [editId, setEditId] = React.useState(null);
+
+  React.useEffect(() => {
+    fetch("http://localhost:8000/api/requests", {
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json",
+      },
+    })
+      .then(res => res.json())
+      .then(data => setRequests(data));
+  }, []);
+
+  function handleStatus(id, status) {
+    fetch(`http://localhost:8000/api/requests/${id}/status`, {
+      method: "PUT",
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status }),
+    })
+      .then(res => res.json())
+      .then(() => {
+        setRequests(requests =>
+          requests.map(r => r.id === id ? { ...r, status } : r)
+        );
+        setEditId(null);
+      });
+  }
+
+  // فلترة حسب البحث والفلتر
+  const filtered = requests.filter(row =>
+    (filter === "" || row.opportunityTitle === `عنوان الفرصة ${filter}`) &&
+    (search === "" ||
+      row.name.includes(search) ||
+      row.studentId.includes(search))
+  );
+
+  const pageCount = Math.ceil(filtered.length / perPage);
+  const pageRows = filtered.slice((page - 1) * perPage, page * perPage);
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1200, mx: "auto" }}>
@@ -39,8 +71,6 @@ export default function RequestsPage() {
         </Typography>
 
         <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 2, mb: 1, alignItems: "center", justifyContent: 'flex-start' }}>
-          
-          {/* قائمة الفلتر المصممة بالتصميم الجديد */}
           <select
             value={filter}
             onChange={e => setFilter(e.target.value)}
@@ -52,7 +82,6 @@ export default function RequestsPage() {
               fontFamily: "Cairo, sans-serif",
               fontSize: "16px",
               fontWeight: "bold",
-              // ✨ التعديل الجديد: خط أبيض وخلفية خضراء دائماً ✨
               color: "#fff",
               backgroundColor: "#317B74",
               boxShadow: "0 2px 12px #1C837933",
@@ -67,11 +96,14 @@ export default function RequestsPage() {
             }}
           >
             <option value="" style={{ color: "#317B74", background: "#fff" }}>فلتر بالفرصة</option>
-            <option value="1" style={{ color: "#317B74", background: "#fff" }}>عنوان الفرصة 1</option>
-            <option value="2" style={{ color: "#317B74", background: "#fff" }}>عنوان الفرصة 2</option>
+            {/* يمكنك توليد الخيارات من الداتا الحقيقية إذا أردت */}
+            {requests.map((row, idx) => (
+              <option key={idx} value={row.opportunityTitle} style={{ color: "#317B74", background: "#fff" }}>
+                {row.opportunityTitle}
+              </option>
+            ))}
           </select>
 
-          {/* حقل البحث المصمم */}
           <input
             type="text"
             placeholder="ابحث بالاسم أو الرقم..."
@@ -99,23 +131,62 @@ export default function RequestsPage() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <Th>تعديل</Th>
-                  <Th>الرقم الجامعي</Th>
-                  <Th>الإيميل</Th>
-                  <Th>الكلية</Th>
-                  <Th>اسم الطالب</Th>
                   <Th>عنوان الفرصة</Th>
+                  <Th>اسم الطالب</Th>
+                  <Th>الكلية</Th>
+                  <Th>الإيميل</Th>
+                  <Th>الرقم الجامعي</Th>
+                  <Th>الحالة</Th>
+                  <Th>تعديل الحالة</Th>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {pageRows.map((row) => (
                   <TableRow key={row.id}>
-                    <Td><Button size="small" variant="outlined" sx={{ color: "#1C8379", borderColor: "#1C8379", borderRadius: 2, px: 2, fontWeight: 600, '&:hover': { bgcolor: "#e6f7f1" } }}>تعديل</Button></Td>
-                    <Td>{row.studentId}</Td>
-                    <Td>{row.email}</Td>
-                    <Td>{`كلية ${((row.id % 4) + 1)}`}</Td>
+                    <Td>{row.opportunityTitle}</Td>
                     <Td>{row.name}</Td>
-                    <Td>{`عنوان الفرصة ${row.id}`}</Td>
+                    <Td>{row.college}</Td>
+                    <Td>{row.email}</Td>
+                    <Td>{row.studentId}</Td>
+                    <Td>
+                      {row.status === "pending" ? (
+                        <>
+                          <Button
+                            size="small"
+                            color="success"
+                            variant="contained"
+                            sx={{ mx: 0.5 }}
+                            onClick={() => handleStatus(row.id, "accepted")}
+                          >
+                            مقبول
+                          </Button>
+                          <Button
+                            size="small"
+                            color="error"
+                            variant="contained"
+                            sx={{ mx: 0.5 }}
+                            onClick={() => handleStatus(row.id, "rejected")}
+                          >
+                            مرفوض
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          {row.status === "accepted" && <span style={{ color: "green", fontWeight: "bold" }}>مقبول</span>}
+                          {row.status === "rejected" && <span style={{ color: "red", fontWeight: "bold" }}>مرفوض</span>}
+                        </>
+                      )}
+                    </Td>
+                    <Td>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        sx={{ color: "#1C8379", borderColor: "#1C8379", borderRadius: 2, px: 2, fontWeight: 600, '&:hover': { bgcolor: "#e6f7f1" } }}
+                        onClick={() => handleStatus(row.id, "pending")}
+                      >
+                        تعديل الحالة
+                      </Button>
+                    </Td>
                   </TableRow>
                 ))}
               </TableBody>

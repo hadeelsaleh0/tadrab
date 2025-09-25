@@ -26,6 +26,6 @@ class Student extends Model
         return $this->belongsTo(evaluation::class);
     }
      public function application()  {
-        return $this->belongsTo(application::class);
+        return $this->hasMany(application::class);
     }
 }

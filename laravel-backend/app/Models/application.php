@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class application extends Model
+class Application extends Model
 {
     /** @use HasFactory<\Database\Factories\ApplicationFactory> */
     use HasFactory;
@@ -26,9 +26,9 @@ class application extends Model
         return $this->belongsTo(TrainingOpportunity::class,'opportunity_id');
     }
     public function student(){
-        return $this->belongsTo(student::class);
+        return $this->belongsTo(student::class, 'student_id');
     }
      public function TrainingReport(){
-        return $this->belongsTo(TrainingReport::class);
+        return $this->belongsTo(TrainingReport::class, 'opportunity_id');
     }
 }
