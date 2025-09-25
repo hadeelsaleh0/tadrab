@@ -19,35 +19,59 @@ import AddIcon from "@mui/icons-material/Add";
 
 export default function OpportunitiesPage() {
   const perPage = 5;
-  const total = 20;
   const [page, setPage] = React.useState(1);
 
   // مصفوفة فرص مع حالة كل فرصة
-  const [opportunities, setOpportunities] = React.useState(
-    Array.from({ length: total }, (_, i) => ({
-      id: i + 1,
-      title: `عنوان الفرصة ${i + 1}`,
-      description: "وصف مختصر للفرصة التدريبية يظهر هنا ويمكن تعديله حسب الداتا.",
-      statusOpen: true,
-    }))
-  );
+  const [opportunities, setOpportunities] = React.useState([]);
 
   useEffect(() => {
-    fetch("/api/opportunities")
+    fetch("http://localhost:8000/api/opportunities", {
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json",
+      },
+    })
       .then(res => res.json())
-      .then(data => setOpportunities(data));
+      .then(data => {
+        const mapped = data.map(op => ({
+          id: op.opportunity_id,
+          title: op.title,
+          description: op.description,
+          startDate: op.start_date,
+          endDate: op.end_date,
+          type: op.training_type,
+          traineesCount: op.max_trainees,
+          statusOpen: op.status === "open",
+        }));
+        setOpportunities(mapped);
+      });
   }, []);
 
   const pageCount = Math.ceil(opportunities.length / perPage);
   const toShow = opportunities.slice((page - 1) * perPage, page * perPage);
 
   // دالة تغيير حالة السويتش
-  const handleToggleStatus = (id, newStatus) => {
-    setOpportunities((prev) =>
-      prev.map((op) =>
-        op.id === id ? { ...op, statusOpen: newStatus } : op
-      )
-    );
+  const handleToggleStatus = async (id, newStatus) => {
+    // تحديث الحالة في الباكند
+    const res = await fetch(`http://localhost:8000/api/opportunities/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+      },
+      body: JSON.stringify({ status: newStatus ? "open" : "closed" }),
+    });
+
+    if (res.ok) {
+      // تحديث الحالة في الواجهة
+      setOpportunities((prev) =>
+        prev.map((op) =>
+          op.id === id ? { ...op, statusOpen: newStatus } : op
+        )
+      );
+    } else {
+      alert("حدث خطأ أثناء تعديل الحالة");
+    }
   };
 
   // حالة عرض نافذة إضافة فرصة
@@ -65,36 +89,57 @@ export default function OpportunitiesPage() {
 
   // أنواع التدريب (مثال)
   const trainingTypes = [
-    { value: "حضوري", label: "حضوري" },
-    { value: "عن بعد", label: "عن بعد" },
-    { value: "مختلط", label: "مختلط" },
+    { value: "كلية الطب", label: "كلية الطب" },
+    { value: "كلية الهندسة", label: "كلية الهندسة" },
+    { value: "كلية تكنولوجيا المعلومات", label: "كلية تكنولوجيا المعلومات" },
+    { value: "كلية العلوم", label: "كلية العلوم" },
+    { value: "كلية العلوم الصحية", label: "كلية العلوم الصحية" },
+    { value: "كلية التمريض", label: "كلية التمريض" },
+    { value: "كلية الاقتصاد والعلوم الإدارية", label: "كلية الاقتصاد والعلوم الإدارية" },
+    { value: "كلية الشريعة والقانون", label: "كلية الشريعة والقانون" },
+    { value: "كلية الآداب", label: "كلية الآداب" },
+    { value: "كلية التربية", label: "كلية التربية" },
   ];
 
   // دالة إضافة فرصة جديدة
-  const handleAddOpportunity = () => {
+  const handleAddOpportunity = async () => {
     if (!form.title || !form.description || !form.startDate || !form.endDate || !form.type || !form.traineesCount) return;
-    setOpportunities(prev => [
-      {
-        id: prev.length + 1,
-        title: form.title,
-        description: form.description,
-        statusOpen: true,
-        startDate: form.startDate,
-        endDate: form.endDate,
-        type: form.type,
-        traineesCount: form.traineesCount,
+
+    // تجهيز البيانات حسب أسماء حقول الباكند
+    const data = {
+      title: form.title,
+      description: form.description,
+      start_date: form.startDate,
+      end_date: form.endDate,
+      training_type: form.type,
+      max_trainees: parseInt(form.traineesCount),
+    };
+
+    // إرسال الطلب للباكند مع التوكن
+    const res = await fetch("http://localhost:8000/api/opportunities", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + localStorage.getItem("token"),
       },
-      ...prev,
-    ]);
-    setForm({
-      title: "",
-      description: "",
-      startDate: "",
-      endDate: "",
-      type: "",
-      traineesCount: "",
+      body: JSON.stringify(data),
     });
-    setOpenAdd(false);
+
+    if (res.ok) {
+      const newOpportunity = await res.json();
+      setOpportunities(prev => [newOpportunity, ...prev]);
+      setForm({
+        title: "",
+        description: "",
+        startDate: "",
+        endDate: "",
+        type: "",
+        traineesCount: "",
+      });
+      setOpenAdd(false);
+    } else {
+      alert("حدث خطأ أثناء إضافة الفرصة");
+    }
   };
 
   // نافذة تعديل فرصة
@@ -116,23 +161,62 @@ export default function OpportunitiesPage() {
       id: op.id,
       title: op.title,
       description: op.description,
-      startDate: op.startDate || "",
-      endDate: op.endDate || "",
-      type: op.type || "",
-      traineesCount: op.traineesCount || "",
+      startDate: op.startDate || op.start_date || "",
+      endDate: op.endDate || op.end_date || "",
+      type: op.type || op.training_type || "",
+      traineesCount: op.traineesCount || op.max_trainees || "",
       statusOpen: op.statusOpen,
     });
     setEditOpen(true);
   };
 
   // حفظ التغييرات
-  const handleSaveEdit = () => {
-    setOpportunities((prev) =>
-      prev.map((op) =>
-        op.id === editForm.id ? { ...op, ...editForm } : op
-      )
-    );
-    setEditOpen(false);
+  const handleSaveEdit = async () => {
+    const data = {
+      title: editForm.title,
+      description: editForm.description,
+      start_date: editForm.startDate,
+      end_date: editForm.endDate,
+      training_type: editForm.type,
+      max_trainees: parseInt(editForm.traineesCount),
+      status: editForm.statusOpen ? "open" : "closed",
+    };
+
+    const res = await fetch(`http://localhost:8000/api/opportunities/${editForm.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (res.ok) {
+      // إعادة جلب الفرص بعد التعديل
+      fetch("http://localhost:8000/api/opportunities", {
+        headers: {
+          "Authorization": "Bearer " + localStorage.getItem("token"),
+          "Content-Type": "application/json",
+        },
+      })
+        .then(res => res.json())
+        .then(data => {
+          const mapped = data.map(op => ({
+            id: op.opportunity_id,
+            title: op.title,
+            description: op.description,
+            startDate: op.start_date,
+            endDate: op.end_date,
+            type: op.training_type,
+            traineesCount: op.max_trainees,
+            statusOpen: op.status === "open",
+          }));
+          setOpportunities(mapped);
+        });
+      setEditOpen(false);
+    } else {
+      alert("حدث خطأ أثناء حفظ التغييرات");
+    }
   };
 
   return (
@@ -222,47 +306,49 @@ export default function OpportunitiesPage() {
             onDetails={() => handleOpenEdit(op)}
           />
         ))}
-        {/* تنسيق عداد الصفحات */}
-        <Box sx={{
-          width: "100%",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          py: 2,
-        }}>
+        {/* عداد الصفحات يظهر فقط إذا كان هناك فرص */}
+        {opportunities.length > 0 && (
           <Box sx={{
-            bgcolor: "#fff",
-            borderRadius: 3,
-            boxShadow: "0 2px 8px #0001",
-            width: "fit-content",
-            px: { xs: 2, sm: 4 },
+            width: "100%",
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
+            py: 2,
           }}>
-            <Pagination
-              count={pageCount}
-              page={page}
-              onChange={(_, val) => setPage(val)}
-              siblingCount={1}
-              boundaryCount={1}
-              color="primary"
-              shape="rounded"
-              sx={{
-                "& .MuiPaginationItem-root": {
-                  fontFamily: "Cairo",
-                  fontWeight: 700,
-                  fontSize: { xs: "15px", md: "18px" },
-                  color: "#317B74",
-                  "&.Mui-selected": {
-                    bgcolor: "#1C8379",
-                    color: "#fff",
+            <Box sx={{
+              bgcolor: "#fff",
+              borderRadius: 3,
+              boxShadow: "0 2px 8px #0001",
+              width: "fit-content",
+              px: { xs: 2, sm: 4 },
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}>
+              <Pagination
+                count={pageCount}
+                page={page}
+                onChange={(_, val) => setPage(val)}
+                siblingCount={1}
+                boundaryCount={1}
+                color="primary"
+                shape="rounded"
+                sx={{
+                  "& .MuiPaginationItem-root": {
+                    fontFamily: "Cairo",
+                    fontWeight: 700,
+                    fontSize: { xs: "15px", md: "18px" },
+                    color: "#317B74",
+                    "&.Mui-selected": {
+                      bgcolor: "#1C8379",
+                      color: "#fff",
+                    },
                   },
-                },
-              }}
-            />
+                }}
+              />
+            </Box>
           </Box>
-        </Box>
+        )}
       </Stack>
 
       {/* نافذة إضافة فرصة */}

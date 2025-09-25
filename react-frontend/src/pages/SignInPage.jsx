@@ -73,10 +73,8 @@ const SignInPage = () => {
       remember: fd.get("remember") != null,
     };
 
-    // NEW: تحقّق قبل الإرسال
     const ok = validate(payload);
     if (!ok) {
-      // ركّز على أوّل حقل فيه خطأ
       if (errors.email) emailRef.current?.focus();
       else if (errors.password) pwdRef.current?.focus();
       return;
@@ -92,7 +90,6 @@ const SignInPage = () => {
 
       if (res.status === 422) {
         const data = await res.json();
-        // لو السيرفر رجّع أخطاء، اعرضها بشكل بسيط
         const firstServerError =
           Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
         alert(firstServerError);
@@ -108,7 +105,14 @@ const SignInPage = () => {
         return;
       }
 
-      navigate("/verify-code", { replace: true });
+      // تعديل هنا: جلب نوع المستخدم من الـ response
+      const data = await res.json();
+      localStorage.setItem("token", data.token); // أضف هذا السطر
+      if (data.role === "company") {
+        navigate("/opportunities", { replace: true });      
+      } else {
+        navigate("/verify-code", { replace: true });
+      }
     } catch (err) {
       console.error(err);
       alert("تعذّر الاتصال بالخادم");

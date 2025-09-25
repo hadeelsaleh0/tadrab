@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Card, Avatar, Typography, Box, Button,
@@ -13,6 +13,7 @@ export default function Sidebar({ mode = "auto" }) {
   const isMobile = useMediaQuery("(max-width:900px)");
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [companyName, setCompanyName] = useState("");
 
 
   React.useEffect(() => {
@@ -26,6 +27,16 @@ export default function Sidebar({ mode = "auto" }) {
     };
   }, [drawerOpen]);
 
+  useEffect(() => {
+    fetch("http://localhost:8000/api/company", {
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json",
+      },
+    })
+      .then(res => res.json())
+      .then(data => setCompanyName(data.name || ""));
+  }, []);
  
   const isOverlay = mode === "overlay" || (mode === "auto" && isMobile);
 
@@ -76,7 +87,7 @@ export default function Sidebar({ mode = "auto" }) {
         color="#fff"
         sx={{ textAlign: "center", width: "100%", fontFamily: "Cairo", fontWeight: 900, fontSize: 28, letterSpacing: "1px", mt: 2 }}
       >
-        اسم الشركة
+        {companyName}
       </Typography>
 
       <Box sx={{ width: "100%", mt: 4, px: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>

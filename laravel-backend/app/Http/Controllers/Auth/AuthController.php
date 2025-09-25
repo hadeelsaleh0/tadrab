@@ -26,10 +26,12 @@ class AuthController extends Controller
 }
 
         $user = Auth::user();
+        $token = $user->createToken('API Token')->plainTextToken; 
 
         return response()->json([
             'status' => 'success',
             'role' => $user->role,
+            'token' => $token, 
             'data' => [
                 'id' => $user->id,
                 'name' => $user->name,

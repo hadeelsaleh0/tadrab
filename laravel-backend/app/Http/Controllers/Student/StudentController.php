@@ -35,8 +35,10 @@ class StudentController extends Controller
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => 'student',
         ]);
+        
+        $user->role = 'student';
+        $user->save();
 
         $student = Student::create([
             'user_id'              => $user->id,

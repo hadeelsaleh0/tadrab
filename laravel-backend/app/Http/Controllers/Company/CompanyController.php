@@ -27,14 +27,16 @@ class CompanyController extends Controller
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => 'company',
         ]);
+        
+        $user->role = 'company';
+        $user->save();
 
         $company = company::create([
             'field_of_work'                  => $request->businessField,
             'description'                    => null,
             'image'                          => null, 
-            'location'                       =>  $request->address,
+            'location'                       => $request->address,
             'phone'                          => null,
             'commercial_registration_number' => $request->companyId ?: null,
             'user_id'                        => $user->id,
@@ -45,5 +47,11 @@ class CompanyController extends Controller
             'message' => 'تم إنشاء  حساب الشركة بنجاح',
             'data'    => $company,
         ]);
+    }
+
+    public function info(Request $request)
+    {
+        $user = $request->user();
+        return response()->json(['name' => $user->name]);
     }
 }

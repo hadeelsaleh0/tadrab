@@ -11,7 +11,10 @@ class TrainingOpportunity  extends Model
     /** @use HasFactory<\Database\Factories\TrainingOpportunityFactory> */
     use HasFactory;
     use SoftDeletes;
-     protected $fillable = [
+
+    protected $table = 'training_opportunities'; 
+
+    protected $fillable = [
         'company_id',
         'title',
         'description',
@@ -22,7 +25,7 @@ class TrainingOpportunity  extends Model
         'max_trainees',
         'status',
     ];		
-        protected $primaryKey = 'opportunity_id';
+    protected $primaryKey = 'opportunity_id';
      
 
     function company(){
