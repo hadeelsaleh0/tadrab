@@ -16,7 +16,7 @@ function Th({ children }) { return <TableCell sx={{ fontWeight: 700, bgcolor: "#
 function Td({ children }) { return <TableCell sx={{ py: 1.5, fontFamily: "Cairo" }}>{children}</TableCell>; }
 
 export default function RequestsPage() {
-  const perPage = 5;
+  const perPage = 10;
   const [page, setPage] = React.useState(1);
   const [requests, setRequests] = React.useState([]);
   const [search, setSearch] = React.useState("");
@@ -35,6 +35,12 @@ export default function RequestsPage() {
   }, []);
 
   function handleStatus(id, status) {
+    console.log("تغيير حالة السجل ذو id:", id);
+    setRequests(requests =>
+      requests.map(r =>
+        r.id === id ? { ...r, status } : r
+      )
+    );
     fetch(`http://localhost:8000/api/requests/${id}/status`, {
       method: "PUT",
       headers: {
@@ -42,26 +48,24 @@ export default function RequestsPage() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ status }),
-    })
-      .then(res => res.json())
-      .then(() => {
-        setRequests(requests =>
-          requests.map(r => r.id === id ? { ...r, status } : r)
-        );
-        setEditId(null);
-      });
+    });
   }
 
   // فلترة حسب البحث والفلتر
   const filtered = requests.filter(row =>
-    (filter === "" || row.opportunityTitle === `عنوان الفرصة ${filter}`) &&
-    (search === "" ||
-      row.name.includes(search) ||
-      row.studentId.includes(search))
+    (filter === "" || row.opportunityTitle === filter) &&
+    (
+      search === "" ||
+      row.name.toLowerCase().includes(search.toLowerCase()) ||
+      row.studentId.toString().includes(search)
+    )
   );
 
   const pageCount = Math.ceil(filtered.length / perPage);
   const pageRows = filtered.slice((page - 1) * perPage, page * perPage);
+
+  // استخراج عناوين الفرص بدون تكرار
+  const opportunityTitles = [...new Set(requests.map(r => r.opportunityTitle))];
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1200, mx: "auto" }}>
@@ -95,11 +99,10 @@ export default function RequestsPage() {
               paddingLeft: '2.5rem',
             }}
           >
-            <option value="" style={{ color: "#317B74", background: "#fff" }}>فلتر بالفرصة</option>
-            {/* يمكنك توليد الخيارات من الداتا الحقيقية إذا أردت */}
-            {requests.map((row, idx) => (
-              <option key={idx} value={row.opportunityTitle} style={{ color: "#317B74", background: "#fff" }}>
-                {row.opportunityTitle}
+            <option value="" style={{ color: "#317B74", background: "#fff" }}>كل الطلبات</option>
+            {opportunityTitles.map((title, idx) => (
+              <option key={idx} value={title} style={{ color: "#317B74", background: "#fff" }}>
+                {title}
               </option>
             ))}
           </select>
@@ -149,13 +152,17 @@ export default function RequestsPage() {
                     <Td>{row.email}</Td>
                     <Td>{row.studentId}</Td>
                     <Td>
-                      {row.status === "pending" ? (
+                      {row.status === "accepted" ? (
+                        <span style={{ color: "#388e3c", fontWeight: "bold" }}>مقبول</span>
+                      ) : row.status === "rejected" ? (
+                        <span style={{ color: "#d32f2f", fontWeight: "bold" }}>مرفوض</span>
+                      ) : (
                         <>
                           <Button
                             size="small"
                             color="success"
-                            variant="contained"
-                            sx={{ mx: 0.5 }}
+                            variant="outlined"
+                            sx={{ mx: 0.5, fontWeight: "bold" }}
                             onClick={() => handleStatus(row.id, "accepted")}
                           >
                             مقبول
@@ -163,26 +170,27 @@ export default function RequestsPage() {
                           <Button
                             size="small"
                             color="error"
-                            variant="contained"
-                            sx={{ mx: 0.5 }}
+                            variant="outlined"
+                            sx={{ mx: 0.5, fontWeight: "bold" }}
                             onClick={() => handleStatus(row.id, "rejected")}
                           >
                             مرفوض
                           </Button>
-                        </>
-                      ) : (
-                        <>
-                          {row.status === "accepted" && <span style={{ color: "green", fontWeight: "bold" }}>مقبول</span>}
-                          {row.status === "rejected" && <span style={{ color: "red", fontWeight: "bold" }}>مرفوض</span>}
                         </>
                       )}
                     </Td>
                     <Td>
                       <Button
                         size="small"
-                        variant="outlined"
-                        sx={{ color: "#1C8379", borderColor: "#1C8379", borderRadius: 2, px: 2, fontWeight: 600, '&:hover': { bgcolor: "#e6f7f1" } }}
-                        onClick={() => handleStatus(row.id, "pending")}
+                        color="success"
+                        variant="contained"
+                        sx={{
+                          fontWeight: "bold",
+                          borderRadius: "12px",
+                          minWidth: "90px",
+                          backgroundColor: "#287871", // نفس لون زر التقييم
+                          "&:hover": { backgroundColor: "#20635c" }
+                        }}
                       >
                         تعديل الحالة
                       </Button>

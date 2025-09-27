@@ -42,26 +42,21 @@ class OpportunitiesController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'training_type' => 'required|string',
-            'max_trainees' => 'required|integer|min:1',
-            'status' => 'required|string|in:open,closed',
-        ]);
-
-        foreach (['title', 'description', 'start_date', 'end_date', 'training_type', 'max_trainees', 'status'] as $field) {
-            if (trim($request->$field) === '' || $request->$field === null) {
-                return response()->json([
-                    'error' => "الحقل '{$field}' لا يمكن أن يكون فارغاً"
-                ], 422);
-            }
-        }
-
         $opportunity = \App\Models\TrainingOpportunity::findOrFail($id);
-        $opportunity->update($request->all());
+
+        $rules = [
+            'title' => 'string|max:255',
+            'description' => 'string',
+            'start_date' => 'date',
+            'end_date' => 'date|after:start_date',
+            'training_type' => 'string',
+            'max_trainees' => 'integer|min:1',
+            'status' => 'string|in:open,closed',
+        ];
+        $validated = $request->validate($rules);
+
+        $opportunity->update($validated);
+
         return response()->json($opportunity);
     }
     
