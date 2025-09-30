@@ -23,8 +23,10 @@ export default function OpportunitiesPage() {
 
   // مصفوفة فرص مع حالة كل فرصة
   const [opportunities, setOpportunities] = React.useState([]);
+  const [companyImage, setCompanyImage] = useState(""); // إضافة state للصورة
 
   useEffect(() => {
+    // جلب بيانات الفرص
     fetch("http://localhost:8000/api/opportunities", {
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
@@ -45,6 +47,19 @@ export default function OpportunitiesPage() {
         }));
         setOpportunities(mapped);
       });
+
+    // جلب صورة الشركة
+    fetch("/api/company/account/profile", {
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json",
+      },
+    })
+      .then(res => res.json())
+      .then(data => {
+        setCompanyImage(data.img || "");
+      })
+      .catch(error => console.error("Error fetching company image:", error));
   }, []);
 
   const pageCount = Math.ceil(opportunities.length / perPage);
@@ -195,7 +210,7 @@ export default function OpportunitiesPage() {
       // إعادة جلب الفرص بعد التعديل
       fetch("http://localhost:8000/api/opportunities", {
         headers: {
-          "Authorization": "Bearer " + localStorage.getItem("token"),
+          "Authorization": "Bearer " + localStorage.getToken("token"),
           "Content-Type": "application/json",
         },
       })
@@ -302,6 +317,7 @@ export default function OpportunitiesPage() {
             title={op.title}
             description={op.description}
             statusOpen={op.statusOpen}
+            companyImage={companyImage} // تمرير صورة الشركة
             onToggleStatus={(newStatus) => handleToggleStatus(op.id, newStatus)}
             onDetails={() => handleOpenEdit(op)}
           />
@@ -587,8 +603,8 @@ export default function OpportunitiesPage() {
   );
 }
 
-// كارد الفرصة
-function OpportunityCard({ title, description, statusOpen, onToggleStatus, onDetails }) {
+// كارد الفرصة مع عرض صورة الشركة
+function OpportunityCard({ title, description, statusOpen, companyImage, onToggleStatus, onDetails }) {
   const isMobile = false; 
 
   return (
@@ -606,12 +622,16 @@ function OpportunityCard({ title, description, statusOpen, onToggleStatus, onDet
       "&:hover": { boxShadow: "0 8px 32px #1C837955" },
     }}>
       <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
-        <Avatar sx={{
-          width: isMobile ? 48 : 64,
-          height: isMobile ? 48 : 64,
-          bgcolor: "#E5E7EB",
-          boxShadow: "0 2px 8px #317B7444",
-        }} />
+        <Avatar 
+          src={companyImage} // عرض صورة الشركة المحفوظة
+          sx={{
+            width: isMobile ? 48 : 64,
+            height: isMobile ? 48 : 64,
+            bgcolor: "#E5E7EB",
+            boxShadow: "0 2px 8px #317B7444",
+            border: "2px solid #1C8379", // إضافة حدود للصورة
+          }} 
+        />
         <Box sx={{ flex: 1, px: { xs: 2, md: 4 } }}>
           <Typography
             fontWeight={900}

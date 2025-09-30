@@ -12,6 +12,7 @@ class company extends Model
     use HasFactory;
     use SoftDeletes;
 
+
      protected $fillable = [
         'field_of_work',
         'description',
@@ -22,9 +23,9 @@ class company extends Model
         'user_id'
     ];		
     public function user(){
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
     public function TrainingOpportunities(){
-        return $this->hasMany(TrainingOpportunity::class,'opportunity_id');
+        return $this->hasMany(TrainingOpportunity::class, 'company_id', 'id');
     }
 }

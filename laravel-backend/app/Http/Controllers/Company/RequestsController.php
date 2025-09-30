@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Request as TrainingRequest;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\ApplicationStatusMail;
 
 class RequestsController extends Controller
 {
@@ -22,7 +23,7 @@ class RequestsController extends Controller
             ->get()
             ->map(function ($app) {
                 return [
-                    'id' => $app->id,
+                    'id' => $app->application_id,
                     'studentId' => $app->student->university_id_number ?? '',
                     'name' => $app->student->User->name ?? '',
                     'email' => $app->student->user->email ?? '',
@@ -41,28 +42,24 @@ class RequestsController extends Controller
             'status' => 'required|in:accepted,rejected,pending'
         ]);
 
-        $application = \App\Models\Application::findOrFail($id);
+        $application = \App\Models\Application::where('application_id', $id)->firstOrFail();
         $application->status = $request->status;
         $application->save();
 
-        // إرسال الإيميل
-        $studentEmail = $application->student->user->email ?? null;
-        if ($studentEmail) {
-            $subject = $request->status === 'accepted' ? 'تم قبول طلبك' : ($request->status === 'rejected' ? 'تم رفض طلبك' : 'تحديث حالة طلبك');
-            $message = $request->status === 'accepted'
-                ? 'تهانينا! تم قبول طلبك في التدريب.'
-                : ($request->status === 'rejected'
-                    ? 'نأسف، تم رفض طلبك في التدريب.'
-                    : 'تم تحديث حالة طلبك.');
+        $student = $application->student;
+        $user = $student ? $student->user : null;
+        $email = $user ? $user->email : null;
+        $name = $user ? $user->name : '';
 
-            Mail::raw($message, function ($mail) use ($studentEmail, $subject) {
-                $mail->to($studentEmail)
-                    ->subject($subject);
-            });
+        if ($email && in_array($request->status, ['accepted', 'rejected'])) {
+            $msg = $request->status === 'accepted'
+                ? 'تهانينا! تم قبول طلبك للتدريب.'
+                : 'نأسف، تم رفض طلبك للتدريب.';
+            \Mail::to($email)->send(new \App\Mail\ApplicationStatusMail($name, $msg));
         }
 
         return response()->json([
-            'id' => $application->id,
+            'id' => $application->application_id,
             'status' => $application->status,
         ]);
     }

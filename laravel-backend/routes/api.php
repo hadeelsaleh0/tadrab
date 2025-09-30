@@ -8,6 +8,7 @@ use App\Http\Controllers\Company\CompanyController;
 use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Company\OpportunitiesController;
 use App\Http\Controllers\Company\RequestsController;
+use App\Http\Controllers\Company\DistinguishedController;
 
 Route::post('/login', [AuthController::class , 'login']);
 Route::get('/users' ,[ UserController::class,'index']);
@@ -23,4 +24,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/opportunities/{id}', [OpportunitiesController::class, 'update']);
     Route::get('/company', [CompanyController::class, 'info']);
     Route::get('/requests', [RequestsController::class, 'index']);
+    Route::put('/requests/{id}/status', [RequestsController::class, 'updateStatus']);
+    Route::get('/company/trainees', [\App\Http\Controllers\Company\TraineesController::class, 'index']);
+    Route::post('/company/evaluations', [\App\Http\Controllers\Company\EvaluationsController::class, 'store']);
+    Route::post('/company/evaluations/{id}/update', [\App\Http\Controllers\Company\EvaluationsController::class, 'update']);
+    Route::get('/company/distinguished', [DistinguishedController::class, 'index']);    
+    Route::get('/company/account/profile', [\App\Http\Controllers\Company\AccountController::class, 'profile']);
+    Route::post('/company/account/update', [\App\Http\Controllers\Company\AccountController::class, 'updateProfile']);
 });

@@ -12,7 +12,9 @@ class Application extends Model
     use HasFactory;
     use SoftDeletes;
 
-     protected $fillable = [
+    protected $primaryKey = 'application_id'; 
+
+    protected $fillable = [
         'opportunity_id',
         'student_id',
         'status',
@@ -20,13 +22,16 @@ class Application extends Model
     ];			
     
     public function evaluation(){
-        return $this->hasMany(evaluation::class);
+        return $this->hasOne(\App\Models\evaluation::class, 'application_id', 'application_id');
     }
-    public function training_opportunity(){
-        return $this->belongsTo(TrainingOpportunity::class,'opportunity_id');
+    public function training_opportunity()
+    {
+        return $this->belongsTo(\App\Models\TrainingOpportunity::class, 'opportunity_id', 'opportunity_id');
     }
-    public function student(){
-        return $this->belongsTo(student::class, 'student_id');
+
+    public function student()
+    {
+        return $this->belongsTo(\App\Models\Student::class, 'student_id');
     }
      public function TrainingReport(){
         return $this->belongsTo(TrainingReport::class, 'opportunity_id');

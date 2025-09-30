@@ -7,14 +7,12 @@ import Pagination from "@mui/material/Pagination";
 import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from "@mui/material";
 
 
 function DistinguishedCard({ studentName, description, trainingType, companyName, studentImg, rating, studentEmail }) {
   const isMobile = useMediaQuery("(max-width:700px)");
-
-  const handleContact = () => {
-    window.location.href = `mailto:${studentEmail}`;
-  };
 
   return (
     <Card
@@ -59,19 +57,19 @@ function DistinguishedCard({ studentName, description, trainingType, companyName
         <Box>
           <Button
             variant="contained"
+            color="primary"
+            onClick={() => window.open(`mailto:${studentEmail}`, "_blank")}
             sx={{
-              bgcolor: "#1C8379 !important",
-              color: "#fff !important",
-              borderRadius: "10px",
-              fontWeight: "bold",
-              px: 3,
+              bgcolor: "#1C8379",
+              color: "#fff",
+              fontFamily: "Cairo",
+              fontWeight: 700,
+              borderRadius: 2,
+              px: 4,
               py: 1,
-              fontSize: { xs: "13px", md: "16px" },
-              boxShadow: '0 1px 4px #1C837933',
-              transition: 'background 0.2s',
-              '&:hover': { bgcolor: '#E5F6F3 !important', color: '#1C8379 !important' },
+              boxShadow: "0 2px 8px #1C837933",
+              "&:hover": { bgcolor: "#15645d" },
             }}
-            onClick={handleContact}
           >
             تواصل
           </Button>
@@ -87,61 +85,96 @@ function DistinguishedCard({ studentName, description, trainingType, companyName
 
 
 export default function DistinguishedPage() {
-  const perPage = 5;
-  const [page, setPage] = React.useState(1);
-  const [search, setSearch] = React.useState("");
-  const [distinguished, setDistinguished] = React.useState(
-    Array.from({ length: 20 }, (_, i) => ({
-      id: i + 1,
-      studentName: `اسم الطالب ${i + 1}`,
-      trainingType: ["حضوري", "عن بعد", "مختلط"][i % 3],
-      companyName: `شركة التقييم ${i + 1}`,
-      studentImg: "",
-      rating: Math.floor(Math.random() * 3) + 3,
-      studentEmail: `student${i + 1}@example.com`,
-      description: "وصف مختصر للتقييم من الشركة يظهر هنا ويمكن تعديله حسب الداتا.",
-    }))
-  );
+  const [students, setStudents] = useState([]);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [filterType, setFilterType] = useState(""); // إضافة فلتر نوع التدريب
 
-  // ملاحظة: أخطاء الـ fetch في الـ console سببها أن الباك اند لا يعمل أو يرفض الاتصال
-  // هذا الكود سيعمل بشكل صحيح عند تشغيل السيرفر المحلي للباك اند
-  React.useEffect(() => {
-    fetch("http://localhost:8000/api/distinguished" )
-      .then((res) => {
-        if (!res.ok) { throw new Error('Network response was not ok'); }
-        return res.json();
-      })
-      .then((data) => setDistinguished(data))
-      .catch(error => console.error("Fetch error:", error)); // لإظهار الخطأ بشكل أوضح
+  // عدد العناصر في كل صفحة
+  const pageSize = 5;
+
+  // فلترة الطلاب حسب البحث ونوع التدريب
+  const filtered = students.filter(s => {
+    const matchesSearch = search === "" || 
+      s.studentName?.toLowerCase().includes(search.toLowerCase()) ||
+      s.companyName?.toLowerCase().includes(search.toLowerCase());
+    
+    const matchesType = filterType === "" || 
+      (s.trainingType || s.opportunityTitle)?.toLowerCase().includes(filterType.toLowerCase());
+    
+    return matchesSearch && matchesType;
+  });
+
+  // حساب عدد الصفحات
+  const pageCount = Math.ceil(filtered.length / pageSize);
+
+  // الطلاب المعروضين في الصفحة الحالية
+  const toShow = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  // استخراج أنواع التدريب الفريدة
+  const trainingTypes = [...new Set(students.map(s => s.trainingType || s.opportunityTitle).filter(Boolean))];
+
+  useEffect(() => {
+    fetch("/api/company/distinguished", {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      }
+    })
+      .then(res => res.json())
+      .then(data => {
+        console.log("بيانات المتميزين من الباكند:", data);
+        setStudents(data);
+      });
   }, []);
 
-  const filtered = distinguished.filter((item) =>
-    item.studentName.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const pageCount = Math.ceil(filtered.length / perPage);
-  const toShow = filtered.slice((page - 1) * perPage, page * perPage);
-
-
   return (
-  
-  <Box sx={{ maxWidth: 1250, width: '100%', mx: "auto", bgcolor: "#E9F8F6", minHeight: '100vh' }}>
+    <Box sx={{ maxWidth: 1250, width: '100%', mx: "auto", bgcolor: "#E9F8F6", minHeight: '100vh' }}>
       <Typography variant="h4" fontWeight={900} color="#317B74" sx={{ textAlign: "center", fontFamily: "Cairo", mb: 3, fontSize: { xs: "24px", md: "40px" } }}>
         قائمة المتميزين
       </Typography>
 
       <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, alignItems: "center", justifyContent: "flex-start", gap: 2, mb: 4, px: { xs: 1, md: 3 } }}>
-        <select style={{ width: "140px", padding: "12px 18px", borderRadius: "12px", border: "none", fontFamily: "Cairo", fontSize: "17px", fontWeight: "bold", color: "#fff", background: "linear-gradient(90deg,#1C8379 60%,#317B74 100%)" }}>
-          <option value="" style={{ color: "#317B74", background: "#fff" }}>كل الحالات</option>
-          <option value="active" style={{ color: "#317B74", background: "#fff" }}>نشط</option>
-          <option value="inactive" style={{ color: "#317B74", background: "#fff" }}>غير نشط</option>
+        <select 
+          value={filterType} 
+          onChange={(e) => setFilterType(e.target.value)}
+          style={{ 
+            width: "200px", // زيادة العرض من 160px إلى 200px
+            padding: "12px 18px", 
+            borderRadius: "12px", 
+            border: "none", 
+            fontFamily: "Cairo", 
+            fontSize: "17px", 
+            fontWeight: "bold", 
+            color: "#fff", 
+            background: "linear-gradient(90deg,#1C8379 60%,#317B74 100%)" 
+          }}
+        >
+          <option value="" style={{ color: "#317B74", background: "#fff" }}>كل أنواع التدريب</option>
+          {trainingTypes.map(type => (
+            <option key={type} value={type} style={{ color: "#317B74", background: "#fff" }}>{type}</option>
+          ))}
         </select>
-        <input type="text" placeholder="ابحث عن متميز..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 260, padding: "12px 18px", borderRadius: "12px", border: "none", fontFamily: "Cairo", fontSize: "17px", fontWeight: "bold", color: "#317B74", background: "#F8FAFC", boxShadow: "0 2px 12px #1C837933" }} />
+        <input 
+          type="text" 
+          placeholder="ابحث عن طالب أو شركة..." 
+          value={search} 
+          onChange={(e) => setSearch(e.target.value)} 
+          style={{ width: 260, padding: "12px 18px", borderRadius: "12px", border: "none", fontFamily: "Cairo", fontSize: "17px", fontWeight: "bold", color: "#317B74", background: "#F8FAFC", boxShadow: "0 2px 12px #1C837933" }} 
+        />
       </Box>
 
       <Stack spacing={3}>
         {toShow.map((item) => (
-          <DistinguishedCard key={item.id} {...item} />
+          <DistinguishedCard
+            key={item.id || item.studentName + item.email}
+            studentName={item.studentName}
+            description={item.feedback}
+            trainingType={item.trainingType || item.opportunityTitle}
+            companyName={item.companyName}
+            studentImg={item.studentImg}
+            rating={item.rating}
+            studentEmail={item.email}
+          />
         ))}
         <Box sx={{ display: "flex", justifyContent: "center", py: 2, bgcolor: "#fff", borderRadius: 3, boxShadow: "0 2px 8px #0001", mt: 2 }}>
           <Pagination

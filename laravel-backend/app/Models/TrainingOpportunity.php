@@ -29,7 +29,7 @@ class TrainingOpportunity  extends Model
      
 
     function company(){
-        return $this->belongsTo(company::class);
+        return $this->belongsTo(company::class, 'company_id', 'id');
     }
      function evaluation(){
         return $this->hasMany(evaluation::class);

@@ -7,14 +7,12 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 
-
-
 export default function Sidebar({ mode = "auto" }) {
   const isMobile = useMediaQuery("(max-width:900px)");
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [companyName, setCompanyName] = useState("");
-
+  const [companyImage, setCompanyImage] = useState(""); // إضافة state للصورة
 
   React.useEffect(() => {
     if (drawerOpen) {
@@ -28,14 +26,19 @@ export default function Sidebar({ mode = "auto" }) {
   }, [drawerOpen]);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/company", {
+    // جلب بيانات الشركة من API حساب الشركة الذي يحتوي على الصورة
+    fetch("/api/company/account/profile", {
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
         "Content-Type": "application/json",
       },
     })
       .then(res => res.json())
-      .then(data => setCompanyName(data.name || ""));
+      .then(data => {
+        setCompanyName(data.name || "");
+        setCompanyImage(data.img || ""); // حفظ رابط الصورة
+      })
+      .catch(error => console.error("Error fetching company data:", error));
   }, []);
  
   const isOverlay = mode === "overlay" || (mode === "auto" && isMobile);
@@ -53,7 +56,7 @@ export default function Sidebar({ mode = "auto" }) {
   const sidebarContent = (
     <Card
       sx={{
-        borderRadius: isOverlay ? 4 : 0, // No radius when static
+        borderRadius: isOverlay ? 4 : 0,
         width: 320,
         display: "flex",
         flexDirection: "column",
@@ -80,7 +83,15 @@ export default function Sidebar({ mode = "auto" }) {
       )}
 
       <Avatar
-        sx={{ width: 70, height: 70, bgcolor: "#E5E7EB", mx: "auto", boxShadow: "0 2px 8px #317B7444" }}
+        src={companyImage} // عرض صورة الشركة المحفوظة
+        sx={{ 
+          width: 70, 
+          height: 70, 
+          bgcolor: "#E5E7EB", 
+          mx: "auto", 
+          boxShadow: "0 2px 8px #317B7444",
+          border: "2px solid #fff" // إضافة حدود بيضاء للصورة
+        }}
       />
       <Typography
         variant="body1"

@@ -31,11 +31,13 @@ export default function RequestsPage() {
       },
     })
       .then(res => res.json())
-      .then(data => setRequests(data));
+      .then(data => {
+        console.log("الطلبات بعد الجلب:", data); // اطبع هنا
+        setRequests(data);
+      });
   }, []);
 
   function handleStatus(id, status) {
-    console.log("تغيير حالة السجل ذو id:", id);
     setRequests(requests =>
       requests.map(r =>
         r.id === id ? { ...r, status } : r
@@ -48,7 +50,21 @@ export default function RequestsPage() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ status }),
-    });
+    })
+      .then(res => res.json())
+      .then(() => {
+        // أعد جلب البيانات من السيرفر بعد التعديل
+        fetch("http://localhost:8000/api/requests", {
+          headers: {
+            "Authorization": "Bearer " + localStorage.getItem("token"),
+            "Content-Type": "application/json",
+          },
+        })
+          .then(res => res.json())
+          .then(data => {
+            setRequests(data);
+          });
+      });
   }
 
   // فلترة حسب البحث والفلتر
@@ -136,7 +152,7 @@ export default function RequestsPage() {
                 <TableRow>
                   <Th>عنوان الفرصة</Th>
                   <Th>اسم الطالب</Th>
-                  <Th>الكلية</Th>
+                  <Th>التخصص</Th>
                   <Th>الإيميل</Th>
                   <Th>الرقم الجامعي</Th>
                   <Th>الحالة</Th>
@@ -152,11 +168,7 @@ export default function RequestsPage() {
                     <Td>{row.email}</Td>
                     <Td>{row.studentId}</Td>
                     <Td>
-                      {row.status === "accepted" ? (
-                        <span style={{ color: "#388e3c", fontWeight: "bold" }}>مقبول</span>
-                      ) : row.status === "rejected" ? (
-                        <span style={{ color: "#d32f2f", fontWeight: "bold" }}>مرفوض</span>
-                      ) : (
+                      {row.status === "Pending" ? (
                         <>
                           <Button
                             size="small"
@@ -177,7 +189,11 @@ export default function RequestsPage() {
                             مرفوض
                           </Button>
                         </>
-                      )}
+                      ) : row.status === "Accepted" ? (
+                        <span style={{ color: "#388e3c", fontWeight: "bold" }}>مقبول</span>
+                      ) : row.status === "Rejected" ? (
+                        <span style={{ color: "#d32f2f", fontWeight: "bold" }}>مرفوض</span>
+                      ) : null}
                     </Td>
                     <Td>
                       <Button
@@ -188,8 +204,17 @@ export default function RequestsPage() {
                           fontWeight: "bold",
                           borderRadius: "12px",
                           minWidth: "90px",
-                          backgroundColor: "#287871", // نفس لون زر التقييم
+                          backgroundColor: "#287871",
                           "&:hover": { backgroundColor: "#20635c" }
+                        }}
+                        disabled={row.status === "Pending"}
+                        onClick={() => {
+                          if (
+                            row.status === "Accepted" ||
+                            row.status === "Rejected"
+                          ) {
+                            handleStatus(row.id, "pending");
+                          }
                         }}
                       >
                         تعديل الحالة

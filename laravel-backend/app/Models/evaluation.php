@@ -12,6 +12,8 @@ class evaluation extends Model
     use HasFactory;
     use SoftDeletes;
 
+    protected $primaryKey = 'evaluation_id';
+
      protected $fillable = [
         'student_id',
         'opportunity_id',
@@ -19,15 +21,16 @@ class evaluation extends Model
         'rating',
         'feedback',
         'evaluation_date',
+        'certificate_path', 
     ];		
     
     public function student(){
         return $this->belongsTo(student::class);
     }
     public function application(){
-        return $this->belongsTo(application::class);
+        return $this->belongsTo(application::class, 'application_id', 'application_id');
     }
     public function training_opportunity(){
-        return $this->belongsTo(TrainingOpportunity::class,'opportunity_id');
+        return $this->belongsTo(TrainingOpportunity::class, 'opportunity_id', 'opportunity_id');
     }
 }
