@@ -10,16 +10,8 @@ import StudentForm from "./pages/StudentForm";
 import CompanyForm from "./pages/CompanyForm";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 
-// استيراد مكون التخطيط الرئيسي من مساره الصحيح
-import Layout from "./pages/Company/Layout";
-
-// استيراد الصفحات التي ستظهر داخل التخطيط (مع شريط جانبي)
-import Home from "./pages/Home";
-import OpportunitiesPage from "./pages/Company/OpportunitiesPage";
-import DistinguishedPage from "./pages/Company/DistinguishedPage";
-import CompanyAccountPage from "./pages/Company/CompanyAccountPage";
-import TraineesPage from "./pages/Company/TraineesPage";
-import RequestsPage from "./pages/Company/RequestsPage";
+// استيراد صفحات الطلاب
+import { StudentLayout, StudentOpportunityPage, StudentAccountPage, StudentRequestsPage, StudentDistinguishedPage } from "./pages/Student";
 
 function App() {
   return (
@@ -35,17 +27,14 @@ function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         {/* 
-          المجموعة الثانية: صفحات تحتوي على شريط جانبي
-          نستخدم مكون Layout كغلاف لهذه المسارات
+          المجموعة الثانية: صفحات الطلاب مع شريط جانبي
         */}
-        <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/home" element={<Home />} />
-          <Route path="/opportunities" element={<OpportunitiesPage />} />
-          <Route path="/requests" element={<RequestsPage />} />
-          <Route path="/trainees" element={<TraineesPage />} />
-          <Route path="/distinguished" element={<DistinguishedPage />} />
-          <Route path="/account" element={<CompanyAccountPage />} />
+        <Route element={<StudentLayout />}>
+          <Route path="/" element={<StudentOpportunityPage />} />
+          <Route path="/student/opportunities" element={<StudentOpportunityPage />} />
+          <Route path="/student/account" element={<StudentAccountPage />} />
+          <Route path="/student/requests" element={<StudentRequestsPage />} />
+          <Route path="/student/distinguished" element={<StudentDistinguishedPage />} />
         </Route>
       </Routes>
     </Router>
