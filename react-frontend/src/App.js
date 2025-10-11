@@ -13,6 +13,12 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 // استيراد صفحات الطلاب
 import { StudentLayout, StudentOpportunityPage, StudentAccountPage, StudentRequestsPage, StudentDistinguishedPage } from "./pages/Student";
 
+// استيراد صفحات الجامعة
+import UniversityLayout from "./pages/University/UniversityLayout";
+import UniversityRequestsPage from "./pages/University/UniversityRequestsPage";
+import UniversityAccountPage from "./pages/University/UniversityAccountPage";
+import UniversityDistinguishedPage from "./pages/University/UniversityDistinguishedPage";
+
 function App() {
   return (
     <Router>
@@ -30,11 +36,21 @@ function App() {
           المجموعة الثانية: صفحات الطلاب مع شريط جانبي
         */}
         <Route element={<StudentLayout />}>
-          <Route path="/" element={<StudentOpportunityPage />} />
+          <Route path="/student" element={<StudentOpportunityPage />} />
           <Route path="/student/opportunities" element={<StudentOpportunityPage />} />
           <Route path="/student/account" element={<StudentAccountPage />} />
           <Route path="/student/requests" element={<StudentRequestsPage />} />
           <Route path="/student/distinguished" element={<StudentDistinguishedPage />} />
+        </Route>
+
+        {/* 
+          المجموعة الثالثة: صفحات الجامعة مع شريط جانبي
+        */}
+        <Route element={<UniversityLayout />}>
+          <Route path="/" element={<UniversityRequestsPage />} />
+          <Route path="/university/requests" element={<UniversityRequestsPage />} />
+          <Route path="/university/account" element={<UniversityAccountPage />} />
+          <Route path="/university/distinguished" element={<UniversityDistinguishedPage />} />
         </Route>
       </Routes>
     </Router>

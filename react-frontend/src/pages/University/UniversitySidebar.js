@@ -1,0 +1,194 @@
+import React, { useEffect, useState } from "react";
+import {
+  Card, Avatar, Typography, Box, Button,
+  IconButton, Drawer, useMediaQuery
+} from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import CloseIcon from "@mui/icons-material/Close";
+import { useNavigate, useLocation } from "react-router-dom";
+
+export default function UniversitySidebar({ mode = "auto", current = "requests", onPageChange }) {
+  const isMobile = useMediaQuery("(max-width:900px)");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [universityName] = useState("الجامعة الإسلامية");
+  const [universityImage] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  React.useEffect(() => {
+    if (drawerOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    // جلب بيانات الجامعة من API (مؤقتاً معطل)
+    // fetch("/api/university/profile", {
+    //   headers: {
+    //     "Authorization": "Bearer " + localStorage.getItem("token"),
+    //     "Content-Type": "application/json",
+    //   },
+    // })
+    //   .then(res => res.json())
+    //   .then(data => {
+    //     setUniversityName(data.name || "");
+    //     setUniversityImage(data.img || "");
+    //   })
+    //   .catch(error => console.error("Error fetching university data:", error));
+  }, []);
+ 
+  const isOverlay = mode === "overlay" || (mode === "auto" && isMobile);
+
+  const links = [
+    { key: "requests", label: "الطلبات", path: "/university/requests" },
+    { key: "top", label: "المتميزون", path: "/university/distinguished" },
+    { key: "account", label: "حسابي", path: "/university/account" },
+  ];
+
+  const handleLinkClick = (key, path) => {
+    if (onPageChange) {
+      onPageChange(key);
+    }
+    if (path) {
+      navigate(path);
+    }
+    if (isOverlay) {
+      setDrawerOpen(false);
+    }
+  };
+
+  const handleLogout = () => {
+    // منطق تسجيل الخروج
+    localStorage.removeItem("token");
+    localStorage.removeItem("userRole");
+    window.location.href = "/login";
+  };
+
+  // This is the actual content of the sidebar
+  const sidebarContent = (
+    <Card
+      sx={{
+        borderRadius: isOverlay ? 4 : 0,
+        width: 320,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        boxSizing: "border-box",
+        py: 4,
+        px: 0,
+        m: 0,
+        zIndex: 1200,
+        bgcolor: "#1C8379",
+        boxShadow: "0 4px 24px #1C837933",
+        minHeight: "100vh",
+        position: isOverlay ? "relative" : "fixed",
+        top: 0,
+        right: 0,
+      }}
+    >
+      {isOverlay && (
+        <IconButton
+          sx={{ position: "absolute", top: 12, left: 12 }}
+          onClick={() => setDrawerOpen(false)}
+          aria-label="close menu"
+        >
+          <CloseIcon />
+        </IconButton>
+      )}
+
+      <Avatar
+        src={universityImage}
+        sx={{ 
+          width: 70, 
+          height: 70, 
+          bgcolor: "#E5E7EB", 
+          mx: "auto", 
+          boxShadow: "0 2px 8px #317B7444",
+          border: "2px solid #fff"
+        }}
+      >
+        {universityName ? universityName.charAt(0) : "ج"}
+      </Avatar>
+      <Typography
+        variant="body1"
+        color="#fff"
+        sx={{ textAlign: "center", width: "100%", fontFamily: "Cairo", fontWeight: 900, fontSize: 28, letterSpacing: "1px", mt: 2 }}
+      >
+        {universityName}
+      </Typography>
+
+      <Box sx={{ width: "100%", mt: 4, px: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
+        {links.map((link) => (
+          <Button
+            key={link.key}
+            onClick={() => handleLinkClick(link.key, link.path)}
+            sx={{
+              py: 1.5,
+              fontWeight: 700,
+              fontFamily: "Cairo",
+              borderRadius: 2,
+              textAlign: "center",
+              bgcolor: location.pathname === link.path ? "#fff" : "#E9F8F6",
+              color: location.pathname === link.path ? "#1C8379" : "#1C8379",
+              boxShadow: '0 1px 4px #fff3',
+              transition: "all 0.2s",
+              "&:hover": { bgcolor: "#fff", color: "#1C8379" },
+              textTransform: "none",
+            }}
+          >
+            {link.label}
+          </Button>
+        ))}
+      </Box>
+      <Box sx={{ width: "100%", mt: 6, display: "flex", justifyContent: "center" }}>
+        <Button
+          variant="contained"
+          onClick={handleLogout}
+          sx={{
+            borderRadius: 3, fontWeight: 900, width: "80%", fontFamily: "Cairo", fontSize: 20,
+            bgcolor: "#E9F8F6", boxShadow: "0 2px 8px #1C837944", py: 2,
+            color: "#1C8379", "&:hover": { bgcolor: "#fff", color: "#1C8379" },
+            mt: 0,
+            textTransform: "none",
+          }}
+        >
+          تسجيل الخروج
+        </Button>
+      </Box>
+    </Card>
+  );
+
+  // If it's an overlay, return the hamburger icon and the Drawer
+  if (isOverlay) {
+    return (
+      <>
+        <IconButton
+          sx={{
+            position: "fixed", top: 20, right: 20, zIndex: 1300,
+            bgcolor: "#1C8379", color: "#fff", "&:hover": { bgcolor: "#15645d" },
+          }}
+          onClick={() => setDrawerOpen(true)}
+          aria-label="open menu"
+        >
+          <MenuIcon />
+        </IconButton>
+        <Drawer
+          anchor="right"
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          PaperProps={{ sx: { bgcolor: "transparent", boxShadow: "none" } }}
+        >
+          {sidebarContent}
+        </Drawer>
+      </>
+    );
+  }
+
+  // If it's static (desktop), return the sidebar content directly
+  return sidebarContent;
+}
