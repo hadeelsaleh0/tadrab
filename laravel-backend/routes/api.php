@@ -9,6 +9,8 @@ use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Company\OpportunitiesController;
 use App\Http\Controllers\Company\RequestsController;
 use App\Http\Controllers\Company\DistinguishedController;
+use App\Http\Controllers\Student\OpportunitiesController as StudentOpportunitiesController;
+use App\Http\Controllers\Student\requetsController;
 
 Route::post('/login', [AuthController::class , 'login']);
 Route::get('/users' ,[ UserController::class,'index']);
@@ -32,3 +34,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/company/account/profile', [\App\Http\Controllers\Company\AccountController::class, 'profile']);
     Route::post('/company/account/update', [\App\Http\Controllers\Company\AccountController::class, 'updateProfile']);
 });
+
+
+Route::get('/student/opportunities', [StudentOpportunitiesController::class, 'index']);
+
+Route::get('/student/opportunities/filter', [StudentOpportunitiesController::class, 'getOpportunities']);
+
+
+
+Route::post('/student/apply', [StudentOpportunitiesController::class, 'apply']);
+
+Route::get('/student/applications', [requetsController::class, 'getApplications']);

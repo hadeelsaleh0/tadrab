@@ -19,13 +19,12 @@ const SignInPage = () => {
   const theme = useTheme();
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
   const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
-  const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
+  const isLgUp = useMediaQuery(theme.breakpoints.up("lg"));
 
   const navigate = useNavigate();
 
-  // NEW: refs + state لإدارة الأخطاء وعرض/إخفاء كلمة المرور
   const emailRef = useRef(null);
-  const pwdRef   = useRef(null);
+  const pwdRef = useRef(null);
   const [showPwd, setShowPwd] = useState(false);
   const [errors, setErrors] = useState({ email: "", password: "" });
 
@@ -60,7 +59,6 @@ const SignInPage = () => {
     if (!payload.email.trim()) e.email = "البريد الإلكتروني مطلوب";
     if (!payload.password.trim()) e.password = "كلمة المرور مطلوبة";
     setErrors(e);
-    // رجّع true إذا ما فيه أخطاء
     return !e.email && !e.password;
   };
 
@@ -83,36 +81,53 @@ const SignInPage = () => {
     try {
       const res = await fetch("http://127.0.0.1:8000/api/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
         body: JSON.stringify(payload),
-        credentials: "include",
       });
 
       if (res.status === 422) {
         const data = await res.json();
-        const firstServerError =
-          Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
+        const firstServerError = Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
         alert(firstServerError);
         return;
       }
+
       if (res.status === 401) {
         alert("بيانات الدخول غير صحيحة");
         return;
       }
+
       if (!res.ok) {
         const msg = await res.text();
         alert(msg || `حدث خطأ غير متوقع (${res.status})`);
         return;
       }
 
-      // تعديل هنا: جلب نوع المستخدم من الـ response
       const data = await res.json();
-      localStorage.setItem("token", data.token); // أضف هذا السطر
-      if (data.role === "company") {
-        navigate("/opportunities", { replace: true });      
-      } else {
-        navigate("/verify-code", { replace: true });
+
+      // تحقق من وجود token
+      if (!data.token) {
+        alert("حدث خطأ: لم يتم استلام بيانات الدخول بشكل صحيح.");
+        return;
       }
+
+      // حفظ البيانات في localStorage
+      localStorage.setItem("token", data.token);
+      if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+
+      // إعادة التوجيه حسب الدور أو وجود الطالب
+      if (data.student) {
+        localStorage.setItem("student", JSON.stringify(data.student));
+        navigate(`/student/requests/${data.student.id}`, { replace: true });
+      } else if (data.user?.role === "company") {
+        navigate("/opportunities", { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
+
     } catch (err) {
       console.error(err);
       alert("تعذّر الاتصال بالخادم");

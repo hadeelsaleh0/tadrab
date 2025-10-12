@@ -47,10 +47,15 @@ class StudentController extends Controller
             'faculty'              => $request->college,   
         ]);
 
+        // إنشاء توكن مباشرة بعد التسجيل
+        $token = $user->createToken('auth_token')->plainTextToken;
+
         return response()->json([
             'status'  => 'success',
             'message' => 'تم إنشاء الحساب بنجاح',
             'data'    => $student,
+            'token'   => $token,
+            'role'    => $user->role,
         ]);
     }
 }
