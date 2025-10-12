@@ -17,15 +17,16 @@ import { StudentLayout, StudentOpportunityPage, StudentAccountPage, StudentReque
 import UniversityLayout from "./pages/University/UniversityLayout";
 import UniversityRequestsPage from "./pages/University/UniversityRequestsPage";
 import UniversityAccountPage from "./pages/University/UniversityAccountPage";
-import UniversityDistinguishedPage from "./pages/University/UniversityDistinguishedPage";
 
-// ← إضافة استيراد صفحات الشركات
+// استيراد صفحات الشركات
 import CompanyLayout from "./pages/Company/Layout";
 import OpportunitiesPage from "./pages/Company/OpportunitiesPage";
 import CompanyAccountPage from "./pages/Company/CompanyAccountPage";
 import TraineesPage from "./pages/Company/TraineesPage";
-import DistinguishedPage from "./pages/Company/DistinguishedPage";
 import RequestsPage from "./pages/Company/RequestsPage";
+
+// ← استيراد الصفحة المشتركة
+import DistinguishedPage from "./pages/Common/DistinguishedPage";
 
 function App() {
   return (
@@ -52,24 +53,24 @@ function App() {
         </Route>
 
         {/* 
-          ← المجموعة الجديدة: صفحات الشركات مع شريط جانبي
+          المجموعة الثالثة: صفحات الشركات مع شريط جانبي
         */}
         <Route element={<CompanyLayout />}>
           <Route path="/opportunities" element={<OpportunitiesPage />} />
           <Route path="/account" element={<CompanyAccountPage />} />
           <Route path="/trainees" element={<TraineesPage />} />
-          <Route path="/distinguished" element={<DistinguishedPage />} />
-          <Route path="/Request" element={<RequestsPage />} />
+          <Route path="/distinguished" element={<DistinguishedPage />} /> {/* ← الصفحة المشتركة */}
+          <Route path="/requests" element={<RequestsPage />} />
         </Route>
 
         {/* 
-          المجموعة الثالثة: صفحات الجامعة مع شريط جانبي
+          المجموعة الرابعة: صفحات الجامعة مع شريط جانبي
         */}
         <Route element={<UniversityLayout />}>
           <Route path="/" element={<UniversityRequestsPage />} />
           <Route path="/university/requests" element={<UniversityRequestsPage />} />
           <Route path="/university/account" element={<UniversityAccountPage />} />
-          <Route path="/university/distinguished" element={<UniversityDistinguishedPage />} />
+          <Route path="/university/distinguished" element={<DistinguishedPage />} /> {/* ← نفس الصفحة المشتركة */}
         </Route>
       </Routes>
     </Router>

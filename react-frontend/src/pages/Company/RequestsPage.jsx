@@ -24,7 +24,7 @@ export default function RequestsPage() {
   const [editId, setEditId] = React.useState(null);
 
   React.useEffect(() => {
-    fetch("http://localhost:8000/api/requests", {
+    fetch("http://127.0.0.1:8000/api/requests", {
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
         "Content-Type": "application/json",

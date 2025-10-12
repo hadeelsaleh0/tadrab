@@ -115,17 +115,45 @@ export default function DistinguishedPage() {
   const trainingTypes = [...new Set(students.map(s => s.trainingType || s.opportunityTitle).filter(Boolean))];
 
   useEffect(() => {
-    fetch("/api/company/distinguished", {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`
-      }
-    })
-      .then(res => res.json())
-      .then(data => {
-        console.log("بيانات المتميزين من الباكند:", data);
-        setStudents(data);
+  const fetchDistinguishedStudents = async () => {
+    try {
+      // ← غيّر هذا السطر
+      const response = await fetch("http://127.0.0.1:8000/api/distinguished", {
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        }
       });
-  }, []);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log("بيانات المتميزين من الباكند:", data);
+      
+      // تنسيق البيانات حسب ما يرسله الباكند
+      const formattedData = data.map(item => ({
+        id: item.university_id_number || item.id || Math.random(),
+        studentName: item.studentName || "غير محدد",
+        companyName: item.companyName || "غير محدد", 
+        trainingType: item.trainingType || item.opportunityTitle || item.major || "غير محدد",
+        rating: item.rating || 0,
+        feedback: item.feedback || "طالب متميز في الأداء والالتزام",
+        email: item.email || "",
+        studentImg: item.studentImg || null,
+        opportunityTitle: item.opportunityTitle || "غير محدد"
+      }));
+
+      setStudents(formattedData);
+    } catch (error) {
+      console.error("خطأ في جلب البيانات:", error);
+    }
+  };
+
+  fetchDistinguishedStudents();
+}, []);
 
   return (
     <Box sx={{ maxWidth: 1250, width: '100%', mx: "auto", bgcolor: "#E9F8F6", minHeight: '100vh' }}>
