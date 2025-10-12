@@ -19,6 +19,14 @@ import UniversityRequestsPage from "./pages/University/UniversityRequestsPage";
 import UniversityAccountPage from "./pages/University/UniversityAccountPage";
 import UniversityDistinguishedPage from "./pages/University/UniversityDistinguishedPage";
 
+// ← إضافة استيراد صفحات الشركات
+import CompanyLayout from "./pages/Company/Layout";
+import OpportunitiesPage from "./pages/Company/OpportunitiesPage";
+import CompanyAccountPage from "./pages/Company/CompanyAccountPage";
+import TraineesPage from "./pages/Company/TraineesPage";
+import DistinguishedPage from "./pages/Company/DistinguishedPage";
+import RequestsPage from "./pages/Company/RequestsPage";
+
 function App() {
   return (
     <Router>
@@ -41,6 +49,17 @@ function App() {
           <Route path="/student/account" element={<StudentAccountPage />} />
           <Route path="/student/requests" element={<StudentRequestsPage />} />
           <Route path="/student/distinguished" element={<StudentDistinguishedPage />} />
+        </Route>
+
+        {/* 
+          ← المجموعة الجديدة: صفحات الشركات مع شريط جانبي
+        */}
+        <Route element={<CompanyLayout />}>
+          <Route path="/opportunities" element={<OpportunitiesPage />} />
+          <Route path="/account" element={<CompanyAccountPage />} />
+          <Route path="/trainees" element={<TraineesPage />} />
+          <Route path="/distinguished" element={<DistinguishedPage />} />
+          <Route path="/Request" element={<RequestsPage />} />
         </Route>
 
         {/* 

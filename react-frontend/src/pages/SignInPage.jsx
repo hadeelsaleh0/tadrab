@@ -19,12 +19,13 @@ const SignInPage = () => {
   const theme = useTheme();
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
   const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
-  const isLgUp = useMediaQuery(theme.breakpoints.up("lg"));
+  const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
 
   const navigate = useNavigate();
 
+  // NEW: refs + state لإدارة الأخطاء وعرض/إخفاء كلمة المرور
   const emailRef = useRef(null);
-  const pwdRef = useRef(null);
+  const pwdRef   = useRef(null);
   const [showPwd, setShowPwd] = useState(false);
   const [errors, setErrors] = useState({ email: "", password: "" });
 
@@ -59,6 +60,7 @@ const SignInPage = () => {
     if (!payload.email.trim()) e.email = "البريد الإلكتروني مطلوب";
     if (!payload.password.trim()) e.password = "كلمة المرور مطلوبة";
     setErrors(e);
+    // رجّع true إذا ما فيه أخطاء
     return !e.email && !e.password;
   };
 
@@ -83,53 +85,49 @@ const SignInPage = () => {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
-          "Accept": "application/json"
+          "Accept": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
         },
         body: JSON.stringify(payload),
+        credentials: "include",
       });
 
       if (res.status === 422) {
         const data = await res.json();
-        const firstServerError = Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
+        const firstServerError =
+          Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
         alert(firstServerError);
         return;
       }
-
       if (res.status === 401) {
         alert("بيانات الدخول غير صحيحة");
         return;
       }
-
       if (!res.ok) {
         const msg = await res.text();
         alert(msg || `حدث خطأ غير متوقع (${res.status})`);
         return;
       }
 
+      // التحديث: التوجيه حسب نوع المستخدم
       const data = await res.json();
-
-      // تحقق من وجود token
-      if (!data.token) {
-        alert("حدث خطأ: لم يتم استلام بيانات الدخول بشكل صحيح.");
-        return;
-      }
-
-      // حفظ البيانات في localStorage
       localStorage.setItem("token", data.token);
-      if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
-
-      // إعادة التوجيه حسب الدور أو وجود الطالب
-      if (data.student) {
-        localStorage.setItem("student", JSON.stringify(data.student));
-        navigate(`/student/requests/${data.student.id}`, { replace: true });
-      } else if (data.user?.role === "company") {
-        navigate("/opportunities", { replace: true });
+      
+      console.log("نوع المستخدم:", data.role); // للتأكد من القيمة
+      
+      // التوجيه حسب نوع المستخدم
+      if (data.role === "company") {
+        navigate("/opportunities", { replace: true });      
+      } else if (data.role === "university") {
+        navigate("/university/requests", { replace: true }); // ← عدّل هنا
+      } else if (data.role === "student") {
+        navigate("/student/opportunities", { replace: true }); // صفحة الطلاب
       } else {
-        navigate("/", { replace: true });
+        console.error("نوع مستخدم غير معروف:", data.role);
+        alert(`نوع المستخدم غير معروف: ${data.role}`);
       }
-
     } catch (err) {
-      console.error(err);
+      console.error("خطأ في تسجيل الدخول:", err);
       alert("تعذّر الاتصال بالخادم");
     }
   };

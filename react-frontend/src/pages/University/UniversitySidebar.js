@@ -10,8 +10,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 export default function UniversitySidebar({ mode = "auto", current = "requests", onPageChange }) {
   const isMobile = useMediaQuery("(max-width:900px)");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [universityName] = useState("الجامعة الإسلامية");
-  const [universityImage] = useState("");
+  const [universityName, setUniversityName] = useState("الجامعة الإسلامية"); // جعلتها state
+  const [universityImage, setUniversityImage] = useState(""); // جعلتها state
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -27,19 +27,19 @@ export default function UniversitySidebar({ mode = "auto", current = "requests",
   }, [drawerOpen]);
 
   useEffect(() => {
-    // جلب بيانات الجامعة من API (مؤقتاً معطل)
-    // fetch("/api/university/profile", {
-    //   headers: {
-    //     "Authorization": "Bearer " + localStorage.getItem("token"),
-    //     "Content-Type": "application/json",
-    //   },
-    // })
-    //   .then(res => res.json())
-    //   .then(data => {
-    //     setUniversityName(data.name || "");
-    //     setUniversityImage(data.img || "");
-    //   })
-    //   .catch(error => console.error("Error fetching university data:", error));
+    // جلب بيانات الجامعة من API
+    fetch("http://127.0.0.1:8000/api/university/account/profile", {
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json",
+      },
+    })
+      .then(res => res.json())
+      .then(data => {
+        setUniversityName(data.name || "الجامعة الإسلامية");
+        setUniversityImage(data.img || "");
+      })
+      .catch(error => console.error("Error fetching university data:", error));
   }, []);
  
   const isOverlay = mode === "overlay" || (mode === "auto" && isMobile);
@@ -102,7 +102,7 @@ export default function UniversitySidebar({ mode = "auto", current = "requests",
       )}
 
       <Avatar
-        src={universityImage}
+        src={universityImage} // ← سيعرض الصورة المجلوبة من API
         sx={{ 
           width: 70, 
           height: 70, 
@@ -112,7 +112,7 @@ export default function UniversitySidebar({ mode = "auto", current = "requests",
           border: "2px solid #fff"
         }}
       >
-        {universityName ? universityName.charAt(0) : "ج"}
+        {!universityImage && universityName ? universityName.charAt(0) : "ج"}
       </Avatar>
       <Typography
         variant="body1"

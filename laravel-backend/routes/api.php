@@ -45,3 +45,8 @@ Route::get('/student/opportunities/filter', [StudentOpportunitiesController::cla
 Route::post('/student/apply', [StudentOpportunitiesController::class, 'apply']);
 
 Route::get('/student/applications', [requetsController::class, 'getApplications']);
+Route::middleware('auth:sanctum')->group(function () {
+    // مسارات الجامعة
+    Route::get('university/account/profile', [App\Http\Controllers\University\AccountController::class, 'profile']);
+    Route::post('university/account/update', [App\Http\Controllers\University\AccountController::class, 'updateProfile']);
+});

@@ -5,7 +5,6 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-import api from '../../services/api';
 
 function calculateDurationInMonths(startDate, endDate) {
   const start = new Date(startDate);
@@ -149,12 +148,25 @@ export default function StudentOpportunityPage() {
   const [selected, setSelected] = useState(null);
   const itemsPerPage = 4;
 
-  const fetchOpportunities = () => {
-    const params = { q, type: type === "الكل" ? "" : type };
-    const url = params.q || params.type ? '/student/opportunities/filter' : '/student/opportunities';
-    api.get(url, { params })
-       .then(res => setOpportunities(res.data))
-       .catch(err => console.error(err));
+  const fetchOpportunities = async () => {
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/opportunities', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      setOpportunities(data);
+    } catch (error) {
+      console.error('Error fetching opportunities:', error);
+    }
   };
 
   useEffect(() => { fetchOpportunities(); }, []);
@@ -166,21 +178,30 @@ export default function StudentOpportunityPage() {
     return opportunities.slice(start, start + itemsPerPage);
   }, [opportunities, page]);
 
-const onApply = (item) => {
-  const currentStudentId = 1; // معرف الطالب الحالي
-  api.post('/student/apply', {
-    opportunityId: item.opportunity_id,
-    studentId: currentStudentId,
-  })
-  .then(() => {
-    alert(`تم إرسال طلبك إلى ${item.company?.user?.name} بخصوص: ${item.title}`);
-  })
-  .catch((err) => {
-    console.error(err);
-    alert(err.response?.data?.message || 'حدث خطأ أثناء محاولة تقديم الطلب.');
-  });
-  setOpen(false);
-};
+  const onApply = async (item) => {
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/student/apply', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ opportunity_id: item.opportunity_id })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      alert(`تم إرسال طلبك إلى ${item.company?.user?.name} بخصوص: ${item.title}`);
+    } catch (error) {
+      console.error('Error applying:', error);
+      alert(error.response?.data?.message || 'حدث خطأ أثناء محاولة تقديم الطلب.');
+    }
+    setOpen(false);
+  };
 
   const onMore = (item) => { setSelected(item); setOpen(true); };
 

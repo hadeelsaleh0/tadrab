@@ -16,7 +16,7 @@ export default function UniversityAccountPage() {
   const [university, setUniversity] = useState({
     img: "",
     name: "الجامعة الإسلامية",
-    email: "admin@iugaza.edu.ps",
+    email: "public@iugaza.edu.ps",
   });
 
   const [edit, setEdit] = useState(false);
@@ -34,10 +34,11 @@ export default function UniversityAccountPage() {
 
   const fetchUniversityData = async () => {
     try {
-      // محاكاة API call - يمكن استبداله بـ API حقيقي لاحقاً
-      const response = await fetch("/api/university/account/profile", {
+      const response = await fetch("http://127.0.0.1:8000/api/university/account/profile", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
         },
       });
       
@@ -51,7 +52,6 @@ export default function UniversityAccountPage() {
       }
     } catch (error) {
       console.error("Error fetching university data:", error);
-      // في حالة فشل الـ API، نبقي البيانات الافتراضية
     }
   };
 
@@ -67,13 +67,13 @@ export default function UniversityAccountPage() {
     setLoading(true);
 
     const formData = new FormData();
-
+    
     if (imageFile) {
       formData.append("img", imageFile);
     }
 
     try {
-      const response = await fetch("/api/university/account/update", {
+      const response = await fetch("http://127.0.0.1:8000/api/university/account/update", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -81,19 +81,30 @@ export default function UniversityAccountPage() {
         body: formData,
       });
 
-      if (response.ok) {
-        await response.json();
-        showSnackbar("تم حفظ التعديلات بنجاح", "success");
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        showSnackbar("تم حفظ الصورة بنجاح", "success");
         setEdit(false);
         setImageFile(null);
+        
+        // إعادة جلب البيانات من الخادم
+        await fetchUniversityData();
+        
+        // أو تحديث الحالة مباشرة
+        setUniversity(prevState => ({
+          ...prevState,
+          img: data.data.img + "?" + new Date().getTime(), // إضافة timestamp لتجديد الكاش
+        }));
+        
+        // بعد الحفظ
+        console.log("رابط الصورة الجديد:", data.data.img);
       } else {
-        showSnackbar("حدث خطأ أثناء الحفظ", "error");
+        showSnackbar(data.message || "حدث خطأ أثناء الحفظ", "error");
       }
     } catch (error) {
       console.error("Error:", error);
-      showSnackbar("تم حفظ التعديلات محلياً", "success");
-      setEdit(false);
-      setImageFile(null);
+      showSnackbar("حدث خطأ أثناء الاتصال بالخادم", "error");
     } finally {
       setLoading(false);
     }

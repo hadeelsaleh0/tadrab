@@ -15,7 +15,6 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import DownloadIcon from "@mui/icons-material/Download";
-import axios from "axios";
 
 export default function StudentRequestsPage() {
   const [requests, setRequests] = useState([]);
@@ -41,14 +40,26 @@ export default function StudentRequestsPage() {
         if (!student) return;
         const studentId = student.id;
 
-        const response = await axios.get(
+        // استبدال axios بـ fetch
+        const response = await fetch(
           `http://127.0.0.1:8000/api/student/applications?student_id=${studentId}`,
           {
-            headers: { Authorization: `Bearer ${localStorage.getItem("token")}`, Accept: "application/json" },
+            method: 'GET',
+            headers: { 
+              'Authorization': `Bearer ${localStorage.getItem("token")}`, 
+              'Accept': "application/json",
+              'Content-Type': 'application/json'
+            },
           }
         );
 
-        const formattedData = response.data.map((app) => ({
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const formattedData = data.map((app) => ({
           id: app.application_id,
           opportunityTitle: app.opportunity?.title || "غير محدد",
           companyName: app.opportunity?.company?.user?.name || "غير محدد",
