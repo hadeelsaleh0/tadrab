@@ -19,17 +19,15 @@ const SignInPage = () => {
   const theme = useTheme();
   const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
   const isSmDown = useMediaQuery(theme.breakpoints.down("sm"));
-  const isLgUp   = useMediaQuery(theme.breakpoints.up("lg"));
-
+  const isLgUp = useMediaQuery(theme.breakpoints.up("lg"));
   const navigate = useNavigate();
 
-  // NEW: refs + state لإدارة الأخطاء وعرض/إخفاء كلمة المرور
   const emailRef = useRef(null);
-  const pwdRef   = useRef(null);
+  const pwdRef = useRef(null);
   const [showPwd, setShowPwd] = useState(false);
   const [errors, setErrors] = useState({ email: "", password: "" });
 
-  const logoPx = isSmDown ? 250 : isMdDown ? 260 : isLgUp ? 340 : 300;
+  const logoPx = isSmDown ? 150 : isMdDown ? 180 : 200;
   const fieldH = isSmDown ? 46 : 52;
 
   const filledInputSx = {
@@ -47,12 +45,8 @@ const SignInPage = () => {
       fontSize: isSmDown ? "15px" : "16px",
       fontWeight: 500,
     },
-    "& .MuiFilledInput-input::placeholder": {
-      textAlign: "right",
-    },
-    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": {
-      borderBottom: "none",
-    },
+    "& .MuiFilledInput-input::placeholder": { textAlign: "right" },
+    "& .MuiFilledInput-underline:before, & .MuiFilledInput-underline:after": { borderBottom: "none" },
   };
 
   const validate = (payload) => {
@@ -60,7 +54,6 @@ const SignInPage = () => {
     if (!payload.email.trim()) e.email = "البريد الإلكتروني مطلوب";
     if (!payload.password.trim()) e.password = "كلمة المرور مطلوبة";
     setErrors(e);
-    // رجّع true إذا ما فيه أخطاء
     return !e.email && !e.password;
   };
 
@@ -83,9 +76,9 @@ const SignInPage = () => {
     try {
       const res = await fetch("http://127.0.0.1:8000/api/login", {
         method: "POST",
-        headers: { 
+        headers: {
           "Content-Type": "application/json",
-          "Accept": "application/json",
+          Accept: "application/json",
           "X-Requested-With": "XMLHttpRequest",
         },
         body: JSON.stringify(payload),
@@ -94,8 +87,7 @@ const SignInPage = () => {
 
       if (res.status === 422) {
         const data = await res.json();
-        const firstServerError =
-          Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
+        const firstServerError = Object.values(data.errors || {}).flat()?.[0] || "تحقّق من المدخلات";
         alert(firstServerError);
         return;
       }
@@ -109,23 +101,13 @@ const SignInPage = () => {
         return;
       }
 
-      // التحديث: التوجيه حسب نوع المستخدم
       const data = await res.json();
       localStorage.setItem("token", data.token);
-      
-      console.log("نوع المستخدم:", data.role); // للتأكد من القيمة
-      
-      // التوجيه حسب نوع المستخدم
-      if (data.role === "company") {
-        navigate("/opportunities", { replace: true });      
-      } else if (data.role === "university") {
-        navigate("/university/requests", { replace: true }); // ← عدّل هنا
-      } else if (data.role === "student") {
-        navigate("/student/opportunities", { replace: true }); // صفحة الطلاب
-      } else {
-        console.error("نوع مستخدم غير معروف:", data.role);
-        alert(`نوع المستخدم غير معروف: ${data.role}`);
-      }
+
+      if (data.role === "company") navigate("/opportunities", { replace: true });
+      else if (data.role === "university") navigate("/university/requests", { replace: true });
+      else if (data.role === "student") navigate("/student/opportunities", { replace: true });
+      else alert(`نوع المستخدم غير معروف: ${data.role}`);
     } catch (err) {
       console.error("خطأ في تسجيل الدخول:", err);
       alert("تعذّر الاتصال بالخادم");
@@ -148,17 +130,6 @@ const SignInPage = () => {
         px: { xs: 2, md: 0 },
       }}
     >
-      {isMdDown && (
-        <Box sx={{ width: "100%", display: "flex", justifyContent: "center", mt: 0 }}>
-          <Box
-            component="img"
-            src="/images/logo.png"
-            alt="Tadrab Logo"
-            sx={{ width: logoPx, height: logoPx, objectFit: "contain" }}
-          />
-        </Box>
-      )}
-
       {!isMdDown && (
         <Box
           sx={{
@@ -168,7 +139,6 @@ const SignInPage = () => {
             borderRadius: "25px",
             position: "relative",
             overflow: "hidden",
-            boxSizing: "border-box",
             mr: "32px",
             display: "flex",
             alignItems: "flex-start",
@@ -234,11 +204,7 @@ const SignInPage = () => {
                 تدرّب
               </Box>
             </Typography>
-            <Typography
-              fontSize="22px"
-              fontWeight={700}
-              sx={{ fontFamily: "Cairo", color: "#fff", width: "100%", textAlign: "center", mt: "8px" }}
-            >
+            <Typography fontSize="22px" fontWeight={700} sx={{ fontFamily: "Cairo", color: "#fff", width: "100%", textAlign: "center", mt: "8px" }}>
               لطلاب الجامعة الاسلامية
             </Typography>
           </Box>
@@ -259,21 +225,17 @@ const SignInPage = () => {
           mb: isMdDown ? 3 : 0,
         }}
       >
-        <Stack alignItems="center" spacing={1.5} mb={2} mt={0}>
-          {!isMdDown && (
-            <img
-              src="/images/logo.png"
-              alt="Tadrab Logo"
-              style={{ width: `${logoPx}px`, height: `${logoPx}px`, objectFit: "contain" }}
-            />
-          )}
-          <Typography
-            fontSize={isSmDown ? "28px" : isMdDown ? "34px" : "42px"}
-            fontWeight={800}
-            color="#0C1629"
-            textAlign="center"
-            sx={{ fontFamily: "Cairo" }}
-          >
+        {/* شعار ثابت أعلى الفورم لجميع الشاشات */}
+        <Box sx={{ mb: 3, display: "flex", justifyContent: "center", width: "100%" }}>
+          <img
+            src="/images/logo.png"
+            alt="Tadrab Logo"
+            style={{ width: logoPx, height: logoPx, objectFit: "contain" }}
+          />
+        </Box>
+
+        <Stack alignItems="center" spacing={1.5} mb={2}>
+          <Typography fontSize={isSmDown ? "28px" : isMdDown ? "34px" : "42px"} fontWeight={800} color="#0C1629" textAlign="center" sx={{ fontFamily: "Cairo" }}>
             تسجيل الدخول
           </Typography>
         </Stack>
@@ -282,10 +244,7 @@ const SignInPage = () => {
           <Stack spacing={isSmDown ? 2 : 4} width="100%">
             {/* البريد */}
             <Stack spacing={1.5}>
-              <Typography
-                color="#000000cc"
-                sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px", textAlign: "right", width: "100%" }}
-              >
+              <Typography color="#000000cc" sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px", textAlign: "right", width: "100%" }}>
                 البريد الإلكتروني:
               </Typography>
               <TextField
@@ -309,10 +268,7 @@ const SignInPage = () => {
 
             {/* كلمة المرور */}
             <Stack spacing={1.5}>
-              <Typography
-                color="#000000cc"
-                sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px", textAlign: "right", width: "100%" }}
-              >
+              <Typography color="#000000cc" sx={{ fontFamily: "Cairo", fontSize: isSmDown ? "16px" : "18px", textAlign: "right", width: "100%" }}>
                 كلمة المرور:
               </Typography>
 
@@ -337,16 +293,8 @@ const SignInPage = () => {
                   disableUnderline: true,
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton
-                        aria-label={showPwd ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                        onClick={() => setShowPwd((v) => !v)}
-                        edge="end"
-                      >
-                        <img
-                          src="/images/eye-icon.png"
-                          alt=""
-                          style={{ width: isSmDown ? "20px" : "22px", height: isSmDown ? "18px" : "20px" }}
-                        />
+                      <IconButton aria-label={showPwd ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} onClick={() => setShowPwd((v) => !v)} edge="end">
+                        <img src="/images/eye-icon.png" alt="" style={{ width: isSmDown ? "20px" : "22px", height: isSmDown ? "18px" : "20px" }} />
                       </IconButton>
                     </InputAdornment>
                   ),
@@ -359,65 +307,26 @@ const SignInPage = () => {
             </Stack>
 
             {/* تذكّرني / نسيت كلمة المرور */}
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: "100%",
-                mt: 1,
-              }}
-            >
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", mt: 1 }}>
               <FormControlLabel
                 control={<Checkbox name="remember" size="small" />}
                 label={<Typography sx={{ fontFamily: "Cairo", fontSize: "12px" }}>تذكرني لاحقًا</Typography>}
                 sx={{ m: 0 }}
               />
-
-              <Link
-                component={RouterLink}
-                to="/forget-password"
-                sx={{ fontFamily: "Cairo", fontWeight: 600, fontSize: "12px", color: "#D32F2F", textDecoration: "none" }}
-              >
+              <Link component={RouterLink} to="/forget-password" sx={{ fontFamily: "Cairo", fontWeight: 600, fontSize: "12px", color: "#D32F2F", textDecoration: "none" }}>
                 هل نسيت كلمة المرور؟
               </Link>
             </Box>
 
             {/* زر الدخول */}
-            <Button
-              type="submit"
-              variant="contained"
-              fullWidth
-              sx={{
-                backgroundColor: "#317B74",
-                borderRadius: "18px",
-                height: isSmDown ? "48px" : "56px",
-                fontSize: isSmDown ? "16px" : "18px",
-                fontWeight: 700,
-                textAlign: "center",
-                fontFamily: "Cairo",
-                letterSpacing: "0.3px",
-                "&:hover": { backgroundColor: "#2d6e69" },
-              }}
-            >
+            <Button type="submit" variant="contained" fullWidth sx={{ backgroundColor: "#317B74", borderRadius: "18px", height: isSmDown ? "48px" : "56px", fontSize: isSmDown ? "16px" : "18px", fontWeight: 700, textAlign: "center", fontFamily: "Cairo", letterSpacing: "0.3px", "&:hover": { backgroundColor: "#2d6e69" } }}>
               تسجيل الدخول
             </Button>
 
             {/* إنشاء حساب */}
-            <Typography
-              variant="body2"
-              align="center"
-              fontSize={isSmDown ? "15px" : "16px"}
-              fontWeight={500}
-              sx={{ fontFamily: "Cairo" }}
-            >
+            <Typography variant="body2" align="center" fontSize={isSmDown ? "15px" : "16px"} fontWeight={500} sx={{ fontFamily: "Cairo" }}>
               ليس لديك حساب؟{" "}
-              <Link
-                component={RouterLink}
-                to="/register"
-                fontWeight={700}
-                sx={{ fontFamily: "Cairo", color: "#0C6C6C", textDecoration: "none" }}
-              >
+              <Link component={RouterLink} to="/register" fontWeight={700} sx={{ fontFamily: "Cairo", color: "#0C6C6C", textDecoration: "none" }}>
                 إنشاء حساب جديد
               </Link>
             </Typography>
@@ -429,3 +338,4 @@ const SignInPage = () => {
 };
 
 export default SignInPage;
+

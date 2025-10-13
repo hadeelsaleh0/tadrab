@@ -28,23 +28,17 @@ Route::post('/Registration-student', [StudentController::class, 'registration'])
 Route::get('/users', [UserController::class, 'index']);
 
 // ====================================
-// Student Routes (Public)
-// ====================================
-Route::get('/student/opportunities', [StudentOpportunitiesController::class, 'index']);
-Route::get('/student/opportunities/filter', [StudentOpportunitiesController::class, 'getOpportunities']);
-Route::post('/student/apply', [StudentOpportunitiesController::class, 'apply']);
-Route::get('/student/applications', [requetsController::class, 'getApplications']);
-
-// ====================================
-// Protected Routes 
+// Protected Routes (Auth Required)
 // ====================================
 Route::middleware('auth:sanctum')->group(function () {
-    
-    Route::get('distinguished', [DistinguishedController::class, 'index']);
-    
-    // =====================================
-    // Company Routes
-    // =====================================
+
+    // ===== Student =====
+    Route::get('/student/opportunities', [StudentOpportunitiesController::class, 'index']);
+    Route::get('/student/opportunities/filter', [StudentOpportunitiesController::class, 'getOpportunities']);
+    Route::post('/student/apply', [StudentOpportunitiesController::class, 'apply']);
+    Route::get('/student/applications', [requetsController::class, 'getApplications']);
+
+    // ===== Company =====
     Route::prefix('company')->group(function () {
         Route::get('/', [CompanyController::class, 'info']);
         Route::get('account/profile', [CompanyAccountController::class, 'profile']);
@@ -53,25 +47,21 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('evaluations', [EvaluationsController::class, 'store']);
         Route::post('evaluations/{id}/update', [EvaluationsController::class, 'update']);
     });
-    
-    // =====================================
-    // Opportunities Routes (Company)
-    // =====================================
+
     Route::get('/opportunities', [OpportunitiesController::class, 'index']);
     Route::post('/opportunities', [OpportunitiesController::class, 'store']);
     Route::put('/opportunities/{id}', [OpportunitiesController::class, 'update']);
-    
-    // =====================================
-    // Requests Routes (Company)
-    // =====================================
+
     Route::get('/requests', [RequestsController::class, 'index']);
     Route::put('/requests/{id}/status', [RequestsController::class, 'updateStatus']);
-    
-    // =====================================
-    // University Routes
-    // =====================================
+
+    // ===== University =====
     Route::prefix('university')->group(function () {
         Route::get('account/profile', [UniversityAccountController::class, 'profile']);
         Route::post('account/update', [UniversityAccountController::class, 'updateProfile']);
     });
+
+    // ===== Common =====
+    Route::get('distinguished', [DistinguishedController::class, 'index']);
+
 });
