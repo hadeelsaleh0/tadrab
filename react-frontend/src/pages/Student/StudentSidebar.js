@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import {
   Card, Avatar, Typography, Box, Button,
-  IconButton, Drawer, useMediaQuery
+  IconButton, Drawer, useMediaQuery,
+  Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions // ← إضافة
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
@@ -10,6 +11,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 export default function StudentSidebar({ mode = "auto", current = "browse", onPageChange }) {
   const isMobile = useMediaQuery("(max-width:900px)");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false); // ← إضافة state
   const [studentName] = useState("اسم الطالب");
   const [studentImage] = useState("");
   const navigate = useNavigate();
@@ -61,6 +63,56 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
     if (isOverlay) {
       setDrawerOpen(false);
     }
+  };
+
+  // ← تحديث دالة الـ logout مع Dialog
+  const handleLogoutClick = () => {
+    setLogoutDialogOpen(true);
+  };
+
+  const handleLogoutConfirm = async () => {
+    setLogoutDialogOpen(false);
+    
+    try {
+      const token = localStorage.getItem('token');
+      
+      // محاولة تسجيل الخروج من السيرفر
+      if (token) {
+        const response = await fetch('http://127.0.0.1:8000/api/logout', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          }
+        });
+
+        if (response.ok) {
+          console.log('تم تسجيل الخروج من السيرفر بنجاح');
+        }
+      }
+      
+      // مسح البيانات من localStorage
+      localStorage.removeItem('token');
+      localStorage.removeItem('userRole');
+      localStorage.removeItem('userData');
+      
+      // إعادة توجيه للصفحة الرئيسية
+      window.location.href = '/login';
+      
+    } catch (error) {
+      console.error('خطأ في تسجيل الخروج:', error);
+      
+      // حتى لو فشل الاتصال، امسح البيانات المحلية
+      localStorage.removeItem('token');
+      localStorage.removeItem('userRole');
+      localStorage.removeItem('userData');
+      window.location.href = '/login';
+    }
+  };
+
+  const handleLogoutCancel = () => {
+    setLogoutDialogOpen(false);
   };
 
   // This is the actual content of the sidebar
@@ -140,6 +192,7 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
       <Box sx={{ width: "100%", mt: 6, display: "flex", justifyContent: "center" }}>
         <Button
           variant="contained"
+          onClick={handleLogoutClick} // ← استخدام الدالة الجديدة
           sx={{
             borderRadius: 3, fontWeight: 900, width: "80%", fontFamily: "Cairo", fontSize: 20,
             bgcolor: "#E9F8F6", boxShadow: "0 2px 8px #1C837944", py: 2,
@@ -176,10 +229,156 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
         >
           {sidebarContent}
         </Drawer>
+        
+        {/* ← Dialog للتأكيد */}
+        <Dialog 
+          open={logoutDialogOpen} 
+          onClose={handleLogoutCancel}
+          maxWidth="sm"
+          fullWidth
+          PaperProps={{
+            sx: {
+              borderRadius: 4,
+              boxShadow: "0 8px 32px rgba(28, 131, 121, 0.2)"
+            }
+          }}
+        >
+          <DialogTitle 
+            sx={{ 
+              fontFamily: "Cairo", 
+              fontWeight: 700, 
+              color: "#1C8379",
+              textAlign: "center",
+              fontSize: "24px",
+              pb: 2
+            }}
+          >
+            🚪 تسجيل الخروج
+          </DialogTitle>
+          
+          <DialogContent sx={{ textAlign: "center", py: 3 }}>
+            <DialogContentText
+              sx={{ 
+                fontFamily: "Cairo", 
+                fontSize: "18px",
+                color: "#333",
+                fontWeight: 500
+              }}
+            >
+              هل أنت متأكد من تسجيل الخروج من حسابك؟
+            </DialogContentText>
+          </DialogContent>
+          
+          <DialogActions sx={{ justifyContent: "center", gap: 2, pb: 3 }}>
+            <Button 
+              onClick={handleLogoutCancel}
+              sx={{ 
+                fontFamily: "Cairo", 
+                color: "#666",
+                fontWeight: 600,
+                px: 4,
+                py: 1.5,
+                borderRadius: 3
+              }}
+            >
+              إلغاء
+            </Button>
+            <Button 
+              onClick={handleLogoutConfirm}
+              variant="contained"
+              sx={{ 
+                fontFamily: "Cairo", 
+                bgcolor: "#1C8379",
+                fontWeight: 600,
+                px: 4,
+                py: 1.5,
+                borderRadius: 3,
+                "&:hover": { bgcolor: "#15645d" }
+              }}
+            >
+              تأكيد الخروج
+            </Button>
+          </DialogActions>
+        </Dialog>
       </>
     );
   }
 
   // If it's static (desktop), return the sidebar content directly
-  return sidebarContent;
+  return (
+    <>
+      {sidebarContent}
+      
+      {/* ← Dialog للتأكيد */}
+      <Dialog 
+        open={logoutDialogOpen} 
+        onClose={handleLogoutCancel}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 4,
+            boxShadow: "0 8px 32px rgba(28, 131, 121, 0.2)"
+          }
+        }}
+      >
+        <DialogTitle 
+          sx={{ 
+            fontFamily: "Cairo", 
+            fontWeight: 700, 
+            color: "#1C8379",
+            textAlign: "center",
+            fontSize: "24px",
+            pb: 2
+          }}
+        >
+          🚪 تسجيل الخروج
+        </DialogTitle>
+        
+        <DialogContent sx={{ textAlign: "center", py: 3 }}>
+          <DialogContentText
+            sx={{ 
+              fontFamily: "Cairo", 
+              fontSize: "18px",
+              color: "#333",
+              fontWeight: 500
+            }}
+          >
+            هل أنت متأكد من تسجيل الخروج من حسابك؟
+          </DialogContentText>
+        </DialogContent>
+        
+        <DialogActions sx={{ justifyContent: "center", gap: 2, pb: 3 }}>
+          <Button 
+            onClick={handleLogoutCancel}
+            sx={{ 
+              fontFamily: "Cairo", 
+              color: "#666",
+              fontWeight: 600,
+              px: 4,
+              py: 1.5,
+              borderRadius: 3
+            }}
+          >
+            إلغاء
+          </Button>
+          <Button 
+            onClick={handleLogoutConfirm}
+            variant="contained"
+            sx={{ 
+              fontFamily: "Cairo", 
+              bgcolor: "#1C8379",
+              fontWeight: 600,
+              px: 4,
+              py: 1.5,
+              borderRadius: 3,
+              "&:hover": { bgcolor: "#15645d" }
+            }}
+          >
+            تأكيد الخروج
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
 }

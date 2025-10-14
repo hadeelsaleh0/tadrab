@@ -14,6 +14,7 @@ use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Student\OpportunitiesController as StudentOpportunitiesController;
 use App\Http\Controllers\Student\requetsController;
 use App\Http\Controllers\University\AccountController as UniversityAccountController;
+use App\Http\Controllers\University\UniversityRequestController;
 use App\Http\Controllers\Common\DistinguishedController;
 
 // ====================================
@@ -40,6 +41,7 @@ Route::get('/student/applications', [requetsController::class, 'getApplications'
 // ====================================
 Route::middleware('auth:sanctum')->group(function () {
     
+    Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('distinguished', [DistinguishedController::class, 'index']);
     
     // =====================================
@@ -73,5 +75,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('university')->group(function () {
         Route::get('account/profile', [UniversityAccountController::class, 'profile']);
         Route::post('account/update', [UniversityAccountController::class, 'updateProfile']);
+        Route::get('requests', [UniversityRequestController::class, 'index']);
+        Route::put('requests/{id}/status', [UniversityRequestController::class, 'updateStatus']);
+        Route::get('download/{type}/{applicationId}', [UniversityRequestController::class, 'downloadFile'])
+            ->where(['type' => 'report|letter', 'applicationId' => '[0-9]+']);
     });
 });

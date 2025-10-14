@@ -109,19 +109,33 @@ const SignInPage = () => {
         return;
       }
 
-      // التحديث: التوجيه حسب نوع المستخدم
+      // التحديث: حفظ معلومات إضافية
       const data = await res.json();
       localStorage.setItem("token", data.token);
       
-      console.log("نوع المستخدم:", data.role); // للتأكد من القيمة
+      // ← حفظ معلومات "تذكرني" و تاريخ انتهاء الصلاحية
+      if (data.remember) {
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + 7);
+        localStorage.setItem("rememberMe", "true");
+        localStorage.setItem("tokenExpiry", expiryDate.toISOString());
+      } else {
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + 1);
+        localStorage.setItem("rememberMe", "false");
+        localStorage.setItem("tokenExpiry", expiryDate.toISOString());
+      }
+      
+      console.log("نوع المستخدم:", data.role);
+      console.log("تذكرني:", data.remember ? "7 أيام" : "24 ساعة");
       
       // التوجيه حسب نوع المستخدم
       if (data.role === "company") {
         navigate("/opportunities", { replace: true });      
       } else if (data.role === "university") {
-        navigate("/university/requests", { replace: true }); // ← عدّل هنا
+        navigate("/university/requests", { replace: true });
       } else if (data.role === "student") {
-        navigate("/student/opportunities", { replace: true }); // صفحة الطلاب
+        navigate("/student/opportunities", { replace: true });
       } else {
         console.error("نوع مستخدم غير معروف:", data.role);
         alert(`نوع المستخدم غير معروف: ${data.role}`);
@@ -362,22 +376,35 @@ const SignInPage = () => {
             <Box
               sx={{
                 display: "flex",
-                alignItems: "center",
+                alignItems: "flex-start",
                 justifyContent: "space-between",
                 width: "100%",
                 mt: 1,
               }}
             >
-              <FormControlLabel
-                control={<Checkbox name="remember" size="small" />}
-                label={<Typography sx={{ fontFamily: "Cairo", fontSize: "12px" }}>تذكرني لاحقًا</Typography>}
-                sx={{ m: 0 }}
-              />
+              <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+                <FormControlLabel
+                  control={<Checkbox name="remember" size="small" sx={{ color: "#317B74" }} />}
+                  label={
+                    <Typography sx={{ fontFamily: "Cairo", fontSize: "14px", fontWeight: 500 }}>
+                      تذكرني  
+                    </Typography>
+                  }
+                  sx={{ m: 0, mb: 0.5 }}
+                />
+              </Box>
 
               <Link
                 component={RouterLink}
                 to="/forget-password"
-                sx={{ fontFamily: "Cairo", fontWeight: 600, fontSize: "12px", color: "#D32F2F", textDecoration: "none" }}
+                sx={{ 
+                  fontFamily: "Cairo", 
+                  fontWeight: 600, 
+                  fontSize: "12px", 
+                  color: "#D32F2F", 
+                  textDecoration: "none",
+                  mt: 0.5
+                }}
               >
                 هل نسيت كلمة المرور؟
               </Link>
