@@ -32,24 +32,21 @@ Route::get('/users', [UserController::class, 'index']);
 // Protected Routes (Auth Required)
 // ====================================
 Route::middleware('auth:sanctum')->group(function () {
-<<<<<<< HEAD
-
-    // ===== Student =====
+    
+    // ← Logout route
+    Route::post('/logout', [AuthController::class, 'logout']);
+    
+    // ====================================
+    // Student Routes
+    // ====================================
     Route::get('/student/opportunities', [StudentOpportunitiesController::class, 'index']);
     Route::get('/student/opportunities/filter', [StudentOpportunitiesController::class, 'getOpportunities']);
     Route::post('/student/apply', [StudentOpportunitiesController::class, 'apply']);
     Route::get('/student/applications', [requetsController::class, 'getApplications']);
 
-    // ===== Company =====
-=======
-    
-    Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('distinguished', [DistinguishedController::class, 'index']);
-    
-    // =====================================
+    // ====================================
     // Company Routes
-    // =====================================
->>>>>>> 4fd62950399fbe1ca537073268b6393ba1ac9a8d
+    // ====================================
     Route::prefix('company')->group(function () {
         Route::get('/', [CompanyController::class, 'info']);
         Route::get('account/profile', [CompanyAccountController::class, 'profile']);
@@ -66,7 +63,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/requests', [RequestsController::class, 'index']);
     Route::put('/requests/{id}/status', [RequestsController::class, 'updateStatus']);
 
-    // ===== University =====
+    // ====================================
+    // University Routes
+    // ====================================
     Route::prefix('university')->group(function () {
         Route::get('account/profile', [UniversityAccountController::class, 'profile']);
         Route::post('account/update', [UniversityAccountController::class, 'updateProfile']);
@@ -76,7 +75,8 @@ Route::middleware('auth:sanctum')->group(function () {
             ->where(['type' => 'report|letter', 'applicationId' => '[0-9]+']);
     });
 
-    // ===== Common =====
+    // ====================================
+    // Common Routes
+    // ====================================
     Route::get('distinguished', [DistinguishedController::class, 'index']);
-
 });

@@ -101,20 +101,10 @@ const SignInPage = () => {
         return;
       }
 
-<<<<<<< HEAD
-      const data = await res.json();
-      localStorage.setItem("token", data.token);
-
-      if (data.role === "company") navigate("/opportunities", { replace: true });
-      else if (data.role === "university") navigate("/university/requests", { replace: true });
-      else if (data.role === "student") navigate("/student/opportunities", { replace: true });
-      else alert(`نوع المستخدم غير معروف: ${data.role}`);
-=======
-      // التحديث: حفظ معلومات إضافية
+      // ← حفظ معلومات "تذكرني" مع تاريخ انتهاء الصلاحية
       const data = await res.json();
       localStorage.setItem("token", data.token);
       
-      // ← حفظ معلومات "تذكرني" و تاريخ انتهاء الصلاحية
       if (data.remember) {
         const expiryDate = new Date();
         expiryDate.setDate(expiryDate.getDate() + 7);
@@ -141,7 +131,6 @@ const SignInPage = () => {
         console.error("نوع مستخدم غير معروف:", data.role);
         alert(`نوع المستخدم غير معروف: ${data.role}`);
       }
->>>>>>> 4fd62950399fbe1ca537073268b6393ba1ac9a8d
     } catch (err) {
       console.error("خطأ في تسجيل الدخول:", err);
       alert("تعذّر الاتصال بالخادم");
@@ -341,15 +330,6 @@ const SignInPage = () => {
             </Stack>
 
             {/* تذكّرني / نسيت كلمة المرور */}
-<<<<<<< HEAD
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", mt: 1 }}>
-              <FormControlLabel
-                control={<Checkbox name="remember" size="small" />}
-                label={<Typography sx={{ fontFamily: "Cairo", fontSize: "12px" }}>تذكرني لاحقًا</Typography>}
-                sx={{ m: 0 }}
-              />
-              <Link component={RouterLink} to="/forget-password" sx={{ fontFamily: "Cairo", fontWeight: 600, fontSize: "12px", color: "#D32F2F", textDecoration: "none" }}>
-=======
             <Box
               sx={{
                 display: "flex",
@@ -364,7 +344,7 @@ const SignInPage = () => {
                   control={<Checkbox name="remember" size="small" sx={{ color: "#317B74" }} />}
                   label={
                     <Typography sx={{ fontFamily: "Cairo", fontSize: "14px", fontWeight: 500 }}>
-                      تذكرني  
+                    تذكرني
                     </Typography>
                   }
                   sx={{ m: 0, mb: 0.5 }}
@@ -383,7 +363,6 @@ const SignInPage = () => {
                   mt: 0.5
                 }}
               >
->>>>>>> 4fd62950399fbe1ca537073268b6393ba1ac9a8d
                 هل نسيت كلمة المرور؟
               </Link>
             </Box>
