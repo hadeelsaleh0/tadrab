@@ -17,265 +17,40 @@ import {
   FormControl,
   InputLabel,
   Select,
+  CircularProgress,
+  Snackbar, // ← إضافة
+  Alert,    // ← إضافة
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import DownloadIcon from "@mui/icons-material/Download";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import EditIcon from "@mui/icons-material/Edit";
 
-export default function UniversityRequestsPage() {
-  const [requests, setRequests] = useState([]);
-  const [filteredRequests, setFilteredRequests] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [majorFilter, setMajorFilter] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [selectedRequest, setSelectedRequest] = useState(null);
-  const itemsPerPage = 4;
-
-  useEffect(() => {
-    // محاكاة جلب البيانات من API
-    const sampleRequests = [
-      {
-        id: 1,
-        studentName: "أحمد محمد الخالدي",
-        studentNumber: "120190234",
-        major: "هندسة البرمجيات",
-        companyName: "شركة التكنولوجيا المتقدمة",
-        opportunityTitle: "تدريب في تطوير الويب",
-        status: "قيد المراجعة",
-        trainingLetter: true,
-        report: true,
-      },
-      {
-        id: 2,
-        studentName: "سارة عبد الرحمن النجار",
-        studentNumber: "120190125",
-        major: "تصميم جرافيك",
-        companyName: "شركة الإبداع الرقمي",
-        opportunityTitle: "تدريب في تصميم واجهات المستخدم",
-        status: "قيد المراجعة",
-        trainingLetter: true,
-        report: false,
-      },
-      {
-        id: 3,
-        studentName: "محمد أسامة القدسي",
-        studentNumber: "120190089",
-        major: "أمن المعلومات",
-        companyName: "مؤسسة الحماية الإلكترونية",
-        opportunityTitle: "تدريب في الأمن السيبراني",
-        status: "قيد المراجعة",
-        trainingLetter: false,
-        report: false,
-      },
-      {
-        id: 4,
-        studentName: "فاطمة يوسف أبو شمالة",
-        studentNumber: "120190156",
-        major: "ذكاء اصطناعي",
-        companyName: "شركة الحلول الذكية",
-        opportunityTitle: "تدريب في تعلم الآلة",
-        status: "قيد المراجعة",
-        trainingLetter: false,
-        report: true,
-      },
-      {
-        id: 5,
-        studentName: "عمر خالد الزعتري",
-        studentNumber: "120190067",
-        major: "علوم الحاسوب",
-        companyName: "مختبر الابتكار التقني",
-        opportunityTitle: "تدريب في تطوير التطبيقات",
-        status: "قيد المراجعة",
-        trainingLetter: true,
-        report: true,
-      },
-      {
-        id: 6,
-        studentName: "نور الدين سعد المصري",
-        studentNumber: "120190203",
-        major: "نظم المعلومات",
-        companyName: "شركة البيانات الكبيرة",
-        opportunityTitle: "تدريب في إدارة قواعد البيانات",
-        status: "قيد المراجعة",
-        trainingLetter: false,
-        report: false,
-      },
-      {
-        id: 7,
-        studentName: "رنا أحمد العويضي",
-        studentNumber: "120190078",
-        major: "هندسة البرمجيات",
-        companyName: "مركز التطوير الرقمي",
-        opportunityTitle: "تدريب في DevOps",
-        status: "قيد المراجعة",
-        trainingLetter: true,
-        report: false,
-      },
-      {
-        id: 8,
-        studentName: "يوسف عماد الشريف",
-        studentNumber: "120190144",
-        major: "تصميم جرافيك",
-        companyName: "استوديو الإبداع الفني",
-        opportunityTitle: "تدريب في التصميم الرقمي",
-        status: "قيد المراجعة",
-        trainingLetter: false,
-        report: false,
-      },
-      {
-        id: 9,
-        studentName: "ليلى فادي الحلواني",
-        studentNumber: "120190189",
-        major: "أمن المعلومات",
-        companyName: "مركز البيانات والإحصاء",
-        opportunityTitle: "تدريب في تحليل البيانات الأمنية",
-        status: "قيد المراجعة",
-        trainingLetter: true,
-        report: true,
-      },
-      {
-        id: 10,
-        studentName: "خالد محمود النجار",
-        studentNumber: "120190112",
-        major: "ذكاء اصطناعي",
-        companyName: "استوديو الألعاب الرقمية",
-        opportunityTitle: "تدريب في تطوير الألعاب الذكية",
-        status: "قيد المراجعة",
-        trainingLetter: true,
-        report: false,
-      },
-      {
-        id: 11,
-        studentName: "لينا فادي الشوا",
-        studentNumber: "120190098",
-        major: "علوم الحاسوب",
-        companyName: "شركة الاتصالات المتطورة",
-        opportunityTitle: "تدريب في الشبكات والاتصالات",
-        status: "قيد المراجعة",
-        trainingLetter: false,
-        report: true,
-      },
-      {
-        id: 12,
-        studentName: "حسام عزت المقادمة",
-        studentNumber: "120190167",
-        major: "نظم المعلومات",
-        companyName: "وكالة المحتوى الرقمي",
-        opportunityTitle: "تدريب في إدارة المحتوى",
-        status: "قيد المراجعة",
-        trainingLetter: false,
-        report: false,
-      },
-    ];
-    
-    setRequests(sampleRequests);
-    setFilteredRequests(sampleRequests);
-  }, []);
-
-  const filterRequests = React.useCallback(() => {
-    let filtered = requests;
-
-    // تصفية حسب البحث (اسم الطالب أو رقم الطالب)
-    if (searchQuery.trim()) {
-      filtered = filtered.filter(
-        (request) =>
-          request.studentName
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          request.studentNumber.includes(searchQuery)
-      );
-    }
-
-    // تصفية حسب التخصص
-    if (majorFilter !== "") {
-      filtered = filtered.filter((request) => request.major === majorFilter);
-    }
-
-    setFilteredRequests(filtered);
-    setCurrentPage(1);
-  }, [requests, searchQuery, majorFilter]);
-
-  useEffect(() => {
-    filterRequests();
-  }, [filterRequests]);
-
-  const handlePageChange = (event, value) => {
-    setCurrentPage(value);
-  };
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "مقبولة":
-        return "#4CAF50";
-      case "مرفوضة":
-        return "#F44336";
-      case "قيد المراجعة":
-        return "#FF9800";
-      default:
-        return "#757575";
-    }
-  };
-
-  const downloadTrainingLetter = (requestId) => {
-    // محاكاة تحميل خطاب التدريب
-    console.log(`تحميل خطاب التدريب للطلب ${requestId}`);
-    // يمكن إضافة API call هنا لتحميل الملف
-  };
-
-  const downloadReport = (requestId) => {
-    // محاكاة تحميل التقرير كـ PDF
-    console.log(`تحميل تقرير التدريب للطلب ${requestId}`);
-    // يمكن إضافة API call هنا لتحميل ملف PDF
-  };
-
-  const handleEditRequest = (request) => {
-    setSelectedRequest({...request});
-    setEditDialogOpen(true);
-  };
-
-  const handleSaveEdit = () => {
-    // تحديث الطلب في القائمة
-    const updatedRequests = requests.map(request => 
-      request.id === selectedRequest.id ? selectedRequest : request
-    );
-    setRequests(updatedRequests);
-    setEditDialogOpen(false);
-    setSelectedRequest(null);
-  };
-
-  const handleStatusChange = (event) => {
-    setSelectedRequest({
-      ...selectedRequest,
-      status: event.target.value
-    });
-  };
-
-  // الحصول على قائمة التخصصات الفريدة
-  const majors = [
-    // كلية الطب
-    "الطب البشري",
-    // كلية الهندسة
+// ← الكليات والتخصصات نفس بيانات فورم الطلاب
+const collegeMajors = {
+  "كلية الطب": ["الطب البشري"],
+  "كلية الهندسة": [
     "الهندسة المدنية",
     "الهندسة المعمارية",
-    "الهندسة الصناعية", 
+    "الهندسة الصناعية",
     "الهندسة الكهربائية",
     "الهندسة الميكانيكية",
     "الهندسة الحاسوبية",
     "الذكاء الاصطناعي",
     "هندسة النظم الذكية",
-    // كلية تكنولوجيا المعلومات
+  ],
+  "كلية تكنولوجيا المعلومات": [
     "علم الحاسوب",
-    "تطوير البرمجيات", 
+    "تطوير البرمجيات",
     "تكنولوجيا المعلومات",
     "حوسبة الويب",
     "الوسائط المتعددة",
     "الحوسبة المتنقلة",
-    // كلية العلوم
+  ],
+  "كلية العلوم": [
     "الكيمياء",
     "الرياضيات",
-    "الفيزياء", 
+    "الفيزياء",
     "الأحياء",
     "علوم الأرض والبيئة",
     "الكيمياء الحيوية",
@@ -283,16 +58,16 @@ export default function UniversityRequestsPage() {
     "الإنتاج النباتي",
     "التكنولوجيا الحيوية",
     "رياضيات فرعي كمبيوتر",
-    // كلية العلوم الصحية
+  ],
+  "كلية العلوم الصحية": [
     "العلوم الطبية المخبرية",
     "البصريات",
     "العلاج الطبيعي",
     "تقنيات التصوير الطبي",
     "التغذية السريرية",
-    // كلية التمريض
-    "التمريض",
-    "القبالة",
-    // كلية الاقتصاد والعلوم الإدارية
+  ],
+  "كلية التمريض": ["التمريض", "القبالة"],
+  "كلية الاقتصاد والعلوم الإدارية": [
     "المحاسبة (باللغة العربية)",
     "إدارة الأعمال (باللغة العربية)",
     "المحاسبة (باللغة الإنجليزية)",
@@ -305,13 +80,15 @@ export default function UniversityRequestsPage() {
     "المحاسبة فرعي تكنولوجيا المعلومات",
     "الاقتصاد الرقمي وتكنولوجيا المال",
     "العلوم المالية والمصرفية",
-    // كلية الشريعة والقانون
+  ],
+  "كلية الشريعة والقانون": [
     "الشريعة الإسلامية",
     "الشريعة الاسلامية فرعي فتوى وتحكيم",
     "اصول الدين (عام)",
     "الشريعة والقانون",
     "الدعوة والاعلام",
-    // كلية الآداب
+  ],
+  "كلية الآداب": [
     "اللغة العربية",
     "اللغة العربية فرعي صحافة",
     "اللغة العربية فرعي التدقيق اللغوي",
@@ -326,7 +103,8 @@ export default function UniversityRequestsPage() {
     "التاريخ والآثار",
     "التاريخ فرعي الدراسات الاسرائيلية",
     "الصحافة والاعلام فرعي تكنولوجيا الاذاعة والتلفزيون",
-    // كلية التربية
+  ],
+  "كلية التربية": [
     "تعليم اللغة العربية",
     "تعليم اللغة الانجليزية",
     "تعليم العلوم",
@@ -344,20 +122,378 @@ export default function UniversityRequestsPage() {
     "التاريخ وأساليب تدريسه",
     "الجغرافيا وأساليب تدريسها",
     "الرياضيات وأساليب تدريسها",
-    // التخصصات المستخدمة في البيانات النموذجية
-    "هندسة البرمجيات",
-    "تصميم جرافيك",
-    "أمن المعلومات",
-    "ذكاء اصطناعي",
-    "علوم الحاسوب",
-    "نظم المعلومات"
-  ];
+  ],
+};
 
-  // حساب البيانات المعروضة في الصفحة الحالية
+export default function UniversityRequestsPage() {
+  const [requests, setRequests] = useState([]);
+  const [filteredRequests, setFilteredRequests] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [majorFilter, setMajorFilter] = useState("");
+  const [facultyFilter, setFacultyFilter] = useState(""); // ← فلتر الكلية
+  const [currentPage, setCurrentPage] = useState(1);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success' // success, error, warning, info
+  });
+  const itemsPerPage = 4;
+
+  // ← جلب البيانات من الباكند
+  useEffect(() => {
+    const fetchRequests = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const response = await fetch("http://127.0.0.1:8000/api/university/requests", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("بيانات طلبات الجامعة:", data);
+        
+        // ← تنسيق البيانات للفرونت مع معالجة القيم المفقودة
+        const formattedRequests = data.map(item => ({
+          id: item.application_id,
+          studentName: item.studentName || "غير محدد", // ← قيمة افتراضية
+          studentNumber: item.university_id_number || "غير محدد", // ← قيمة افتراضية
+          major: item.major || "غير محدد",
+          faculty: item.faculty || "غير محدد", 
+          companyName: item.companyName || "غير محدد",
+          opportunityTitle: item.opportunityTitle || "غير محدد",
+          status: item.university_status || "قيد المراجعة",
+          appliedAt: item.applied_at,
+          trainingLetter: !!item.company_letter,
+          report: !!item.student_report,
+          studentReportPath: item.student_report,
+          companyLetterPath: item.company_letter,
+          applicationStatus: item.application_status
+        }));
+
+        console.log("البيانات المنسقة:", formattedRequests);
+        setRequests(formattedRequests);
+        setFilteredRequests(formattedRequests);
+        
+      } catch (error) {
+        console.error("خطأ في جلب البيانات:", error);
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRequests();
+  }, []);
+
+  // ← تحديث دالة التصفية مع معالجة أفضل للأخطاء
+  const filterRequests = React.useCallback(() => {
+    let filtered = requests;
+
+    // ← تصفية حسب البحث (اسم الطالب أو رقم الطالب) مع معالجة القيم الفارغة
+    if (searchQuery.trim()) {
+      filtered = filtered.filter((request) => {
+        const studentName = request.studentName || ""; // ← تأكد من وجود قيمة
+        const studentNumber = request.studentNumber || ""; // ← تأكد من وجود قيمة
+        
+        return (
+          studentName
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()) ||
+          studentNumber
+            .toString() // ← تحويل للنص في حالة كان رقم
+            .includes(searchQuery)
+        );
+      });
+    }
+
+    // تصفية حسب الكلية
+    if (facultyFilter !== "") {
+      filtered = filtered.filter((request) => 
+        request.faculty && request.faculty === facultyFilter
+      );
+    }
+
+    // تصفية حسب التخصص
+    if (majorFilter !== "") {
+      filtered = filtered.filter((request) => 
+        request.major && request.major === majorFilter
+      );
+    }
+
+    setFilteredRequests(filtered);
+    setCurrentPage(1);
+  }, [requests, searchQuery, majorFilter, facultyFilter]);
+
+  useEffect(() => {
+    filterRequests();
+  }, [filterRequests]);
+
+  // ← دالة تغيير الكلية - تصفّر التخصص
+  const handleFacultyChange = (e) => {
+    setFacultyFilter(e.target.value);
+    setMajorFilter(""); // ← صفّر التخصص عند تغيير الكلية
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (event, value) => {
+    setCurrentPage(value);
+  };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case "مقبولة":
+      case "مقبول":
+      case "Accepted":
+        return "#4CAF50";
+      case "مرفوضة":
+      case "مرفوض":
+      case "Rejected":
+        return "#F44336";
+      case "قيد المراجعة":
+      case "Pending":
+        return "#FF9800";
+      default:
+        return "#757575";
+    }
+  };
+
+  const handleCloseSnackbar = (event, reason) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackbar({ ...snackbar, open: false });
+  };
+
+  const showMessage = (message, severity = 'success') => {
+    setSnackbar({
+      open: true,
+      message,
+      severity
+    });
+  };
+
+  const downloadTrainingLetter = async (request) => {
+    if (!request.companyLetterPath) {
+      showMessage("خطاب التدريب غير متوفر", 'warning');
+      return;
+    }
+
+    try {
+      console.log("تحميل خطاب للطلب ID:", request.id);
+      
+      const response = await fetch(`http://127.0.0.1:8000/api/university/download/letter/${request.id}`, {
+        method: 'GET',
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          "Accept": "application/pdf"
+        }
+      });
+
+      if (response.ok) {
+        const blob = await response.blob();
+        
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `خطاب_تدريب_${request.studentName}.pdf`;
+        
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        showMessage("تم تحميل خطاب التدريب بنجاح", 'success');
+        console.log("تم تحميل خطاب التدريب بنجاح");
+      } else {
+        const errorText = await response.text();
+        console.error("خطأ في التحميل:", errorText);
+        showMessage(`فشل في تحميل خطاب التدريب: ${errorText}`, 'error');
+      }
+    } catch (error) {
+      console.error("خطأ في التحميل:", error);
+      showMessage("حدث خطأ أثناء تحميل خطاب التدريب", 'error');
+    }
+  };
+
+  const downloadReport = async (request) => {
+    if (!request.studentReportPath) {
+      showMessage("تقرير الطالب غير متوفر", 'warning');
+      return;
+    }
+
+    try {
+      console.log("تحميل تقرير للطلب ID:", request.id);
+      
+      const response = await fetch(`http://127.0.0.1:8000/api/university/download/report/${request.id}`, {
+        method: 'GET',
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          "Accept": "application/pdf"
+        }
+      });
+
+      if (response.ok) {
+        const blob = await response.blob();
+        
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `تقرير_${request.studentName}.pdf`;
+        
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        showMessage("تم تحميل التقرير بنجاح", 'success');
+        console.log("تم تحميل التقرير بنجاح");
+      } else {
+        const errorText = await response.text();
+        console.error("خطأ في التحميل:", errorText);
+        showMessage(`فشل في تحميل التقرير: ${errorText}`, 'error');
+      }
+    } catch (error) {
+      console.error("خطأ في التحميل:", error);
+      showMessage("حدث خطأ أثناء تحميل التقرير", 'error');
+    }
+  };
+
+  const handleEditRequest = (request) => {
+    setSelectedRequest({...request});
+    setEditDialogOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!selectedRequest || !selectedRequest.status) {
+      showMessage("يرجى اختيار حالة صحيحة", 'warning');
+      return;
+    }
+
+    try {
+      console.log("تحديث حالة الطلب:", selectedRequest.id, "إلى:", selectedRequest.status);
+      
+      const response = await fetch(`http://127.0.0.1:8000/api/university/requests/${selectedRequest.id}/status`, {
+        method: 'PUT',
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          university_status: selectedRequest.status
+        })
+      });
+
+      const responseData = await response.json();
+      console.log("Response Data:", responseData);
+
+      if (response.ok && responseData.success) {
+        const updatedRequests = requests.map(request => 
+          request.id === selectedRequest.id 
+            ? { ...request, status: selectedRequest.status }
+            : request
+        );
+        
+        setRequests(updatedRequests);
+        filterRequests();
+        
+        setEditDialogOpen(false);
+        setSelectedRequest(null);
+        
+        showMessage(`تم تحديث الحالة بنجاح إلى: ${selectedRequest.status}`, 'success');
+        
+      } else {
+        console.error("خطأ في التحديث:", responseData);
+        showMessage(`فشل في تحديث الحالة: ${responseData.error || responseData.debug || "خطأ غير معروف"}`, 'error');
+      }
+    } catch (error) {
+      console.error("خطأ في الشبكة:", error);
+      showMessage(`حدث خطأ في الاتصال: ${error.message}`, 'error');
+    }
+  };
+
+  const handleStatusChange = (event) => {
+    setSelectedRequest({
+      ...selectedRequest,
+      status: event.target.value
+    });
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setCurrentPage(1);
+    setSearchQuery(value);
+    
+    // لوقينغ للتشخيص
+    console.log("البحث عن:", value);
+    console.log("عدد الطلبات المتاحة:", requests.length);
+  };
+
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const currentRequests = filteredRequests.slice(startIndex, endIndex);
   const totalPages = Math.ceil(filteredRequests.length / itemsPerPage);
+
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '50vh',
+          flexDirection: 'column',
+          gap: 2
+        }}
+      >
+        <CircularProgress sx={{ color: "#1C8379" }} />
+        <Typography variant="h6" sx={{ fontFamily: "Cairo", color: "#1C8379" }}>
+          جاري تحميل الطلبات...
+        </Typography>
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '50vh',
+          flexDirection: 'column',
+          gap: 2
+        }}
+      >
+        <Typography variant="h6" color="error" sx={{ fontFamily: "Cairo", mb: 2 }}>
+          خطأ في تحميل البيانات: {error}
+        </Typography>
+        <Button
+          variant="contained"
+          onClick={() => window.location.reload()}
+          sx={{ fontFamily: "Cairo", bgcolor: "#1C8379" }}
+        >
+          إعادة المحاولة
+        </Button>
+      </Box>
+    );
+  }
 
   return (
     <Box
@@ -370,19 +506,20 @@ export default function UniversityRequestsPage() {
         fontFamily: "Cairo, system-ui, sans-serif",
       }}
     >
-      {/* العنوان الرئيسي */}
+      {/* العنوان الأصلي */}
       <Typography variant="h4" sx={{ fontFamily: "Cairo", fontWeight: 900, color: "#1C8379", mb: 4, textAlign: "center" }}>
-        طلبات الطلاب
+        الطلبات
       </Typography>
 
-      {/* Filters */}
+      {/* ← Filters محدّثة بنظام الكلية والتخصص المترابط */}
       <Grid container spacing={2} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={8}>
+        {/* البحث */}
+        <Grid item xs={12} md={6}>
           <TextField
             fullWidth
             placeholder="ابحث عن اسم الطالب أو الرقم الجامعي..."
             value={searchQuery}
-            onChange={(e) => { setCurrentPage(1); setSearchQuery(e.target.value); }}
+            onChange={handleSearchChange} // ← استخدام الدالة المعرّفة
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
@@ -405,13 +542,15 @@ export default function UniversityRequestsPage() {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={4}>
+
+        {/* ← فلتر الكلية */}
+        <Grid item xs={12} md={3}>
           <TextField
             select
             fullWidth
-            label="تصفية حسب التخصص"
-            value={majorFilter}
-            onChange={(e) => { setCurrentPage(1); setMajorFilter(e.target.value); }}
+            label="تصفية حسب الكلية"
+            value={facultyFilter}
+            onChange={handleFacultyChange}
             sx={{
               "& .MuiOutlinedInput-root": {
                 borderRadius: 3,
@@ -429,13 +568,64 @@ export default function UniversityRequestsPage() {
               },
             }}
           >
-            <MenuItem value="">الكل</MenuItem>
-            {majors.map(major => (
-              <MenuItem key={major} value={major}>{major}</MenuItem>
+            <MenuItem value="">جميع الكليات</MenuItem>
+            {Object.keys(collegeMajors).map(faculty => (
+              <MenuItem key={faculty} value={faculty} sx={{ fontFamily: "Cairo" }}>
+                {faculty}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Grid>
+
+        {/* ← فلتر التخصص - يعتمد على الكلية المختارة */}
+        <Grid item xs={12} md={3}>
+          <TextField
+            select
+            fullWidth
+            label="تصفية حسب التخصص"
+            value={majorFilter}
+            onChange={(e) => { setCurrentPage(1); setMajorFilter(e.target.value); }}
+            disabled={!facultyFilter} // ← معطّل إذا ما اختار كلية
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 3,
+                fontFamily: "Cairo",
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#1C8379",
+                },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#1C8379",
+                  boxShadow: "0 0 0 2px rgba(28, 131, 121, 0.2)",
+                },
+              },
+              "& .MuiInputLabel-root.Mui-focused": {
+                color: "#1C8379",
+              },
+            }}
+          >
+            <MenuItem value="">
+              {facultyFilter ? "جميع التخصصات" : "اختر الكلية أولاً"}
+            </MenuItem>
+            {facultyFilter && collegeMajors[facultyFilter]?.map(major => (
+              <MenuItem key={major} value={major} sx={{ fontFamily: "Cairo" }}>
+                {major}
+              </MenuItem>
             ))}
           </TextField>
         </Grid>
       </Grid>
+
+      {/* ← عرض معلومات التصفية */}
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="body2" sx={{ fontFamily: "Cairo", color: "#666" }}>
+          عرض {currentRequests.length} من أصل {filteredRequests.length} طلب
+          {(searchQuery || majorFilter || facultyFilter) && (
+            <span style={{ fontWeight: 600, color: "#1C8379" }}>
+              {" "}(مفلتر من {requests.length} طلب إجمالي)
+            </span>
+          )}
+        </Typography>
+      </Box>
 
       {/* قائمة الطلبات */}
       <Box sx={{ mb: 4 }}>
@@ -453,7 +643,10 @@ export default function UniversityRequestsPage() {
               color="#666"
               sx={{ fontFamily: "Cairo" }}
             >
-              لا توجد طلبات متاحة
+              {filteredRequests.length === 0 && requests.length > 0 
+                ? "لا توجد طلبات تطابق معايير البحث"
+                : "لا توجد طلبات حالياً"
+              }
             </Typography>
           </Card>
         ) : (
@@ -472,7 +665,6 @@ export default function UniversityRequestsPage() {
                   }}
                 >
                   <Grid container spacing={3} alignItems="center">
-                    {/* معلومات الطالب */}
                     <Grid item xs={12} md={4}>
                       <Box>
                         <Typography
@@ -495,6 +687,13 @@ export default function UniversityRequestsPage() {
                           color="#666"
                           sx={{ fontFamily: "Cairo", mb: 0.5 }}
                         >
+                          <strong>الكلية:</strong> {request.faculty}
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          color="#666"
+                          sx={{ fontFamily: "Cairo", mb: 0.5 }}
+                        >
                           <strong>التخصص:</strong> {request.major}
                         </Typography>
                         <Typography
@@ -507,7 +706,6 @@ export default function UniversityRequestsPage() {
                       </Box>
                     </Grid>
 
-                    {/* عنوان الفرصة والحالة */}
                     <Grid item xs={12} md={4}>
                       <Box>
                         <Typography
@@ -530,21 +728,21 @@ export default function UniversityRequestsPage() {
                       </Box>
                     </Grid>
 
-                    {/* الأزرار */}
                     <Grid item xs={12} md={4}>
                       <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                         <Box sx={{ display: "flex", gap: 1, mb: 1, justifyContent: "center" }}>
                           <Button
                             size="small"
                             startIcon={<DownloadIcon />}
-                            onClick={() => downloadTrainingLetter(request.id)}
+                            onClick={() => downloadTrainingLetter(request)}
+                            disabled={!request.trainingLetter}
                             sx={{
-                              bgcolor: "#1C8379",
+                              bgcolor: request.trainingLetter ? "#1C8379" : "#ccc",
                               color: "#fff",
                               fontFamily: "Cairo",
                               fontWeight: 600,
                               "&:hover": {
-                                bgcolor: "#15645d",
+                                bgcolor: request.trainingLetter ? "#15645d" : "#ccc",
                               },
                             }}
                           >
@@ -553,14 +751,15 @@ export default function UniversityRequestsPage() {
                           <Button
                             size="small"
                             startIcon={<FileDownloadIcon />}
-                            onClick={() => downloadReport(request.id)}
+                            onClick={() => downloadReport(request)}
+                            disabled={!request.report}
                             sx={{
-                              bgcolor: "#1C8379",
+                              bgcolor: request.report ? "#1C8379" : "#ccc",
                               color: "#fff",
                               fontFamily: "Cairo",
                               fontWeight: 600,
                               "&:hover": {
-                                bgcolor: "#15645d",
+                                bgcolor: request.report ? "#15645d" : "#ccc",
                               },
                             }}
                           >
@@ -616,59 +815,149 @@ export default function UniversityRequestsPage() {
       )}
 
       {/* Edit Dialog */}
-      <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontFamily: "Cairo", fontWeight: 700, color: "#1C8379" }}>
+      <Dialog 
+        open={editDialogOpen} 
+        onClose={() => setEditDialogOpen(false)} 
+        maxWidth="sm" 
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            boxShadow: "0 8px 32px rgba(28, 131, 121, 0.2)"
+          }
+        }}
+      >
+        <DialogTitle 
+          sx={{ 
+            fontFamily: "Cairo", 
+            fontWeight: 700, 
+            color: "#1C8379",
+            textAlign: "center",
+            borderBottom: "1px solid #E5F6F3",
+            pb: 2
+          }}
+        >
           تعديل حالة الطلب
         </DialogTitle>
-        <DialogContent>
+        
+        <DialogContent sx={{ py: 3 }}>
           {selectedRequest && (
-            <Box sx={{ mt: 2 }}>
-              <Typography variant="body1" sx={{ fontFamily: "Cairo", mb: 1 }}>
-                <strong>الطالب:</strong> {selectedRequest.studentName}
-              </Typography>
-              <Typography variant="body1" sx={{ fontFamily: "Cairo", mb: 1 }}>
-                <strong>الرقم الجامعي:</strong> {selectedRequest.studentNumber}
-              </Typography>
-              <Typography variant="body1" sx={{ fontFamily: "Cairo", mb: 3 }}>
-                <strong>الفرصة:</strong> {selectedRequest.opportunityTitle}
-              </Typography>
+            <Box>
+              {/* معلومات الطلب */}
+              <Card sx={{ p: 2, mb: 3, bgcolor: "#F8FAFC", borderRadius: 2 }}>
+                <Typography variant="body1" sx={{ fontFamily: "Cairo", mb: 1, fontWeight: 600 }}>
+                  <strong>الطالب:</strong> {selectedRequest.studentName}
+                </Typography>
+                <Typography variant="body1" sx={{ fontFamily: "Cairo", mb: 1 }}>
+                  <strong>الرقم الجامعي:</strong> {selectedRequest.studentNumber}
+                </Typography>
+                <Typography variant="body1" sx={{ fontFamily: "Cairo", mb: 1 }}>
+                  <strong>الكلية:</strong> {selectedRequest.faculty}
+                </Typography>
+                <Typography variant="body1" sx={{ fontFamily: "Cairo", mb: 1 }}>
+                  <strong>التخصص:</strong> {selectedRequest.major}
+                </Typography>
+                <Typography variant="body1" sx={{ fontFamily: "Cairo" }}>
+                  <strong>الفرصة:</strong> {selectedRequest.opportunityTitle}
+                </Typography>
+              </Card>
               
+              {/* اختيار الحالة */}
               <FormControl fullWidth>
-                <InputLabel sx={{ fontFamily: "Cairo" }}>الحالة</InputLabel>
+                <InputLabel sx={{ fontFamily: "Cairo", fontWeight: 600 }}>
+                  الحالة الجديدة
+                </InputLabel>
                 <Select
                   value={selectedRequest.status}
                   onChange={handleStatusChange}
-                  label="الحالة"
-                  sx={{ fontFamily: "Cairo" }}
+                  label="الحالة الجديدة"
+                  sx={{ 
+                    fontFamily: "Cairo",
+                    "& .MuiOutlinedInput-notchedOutline": {
+                      borderColor: "#E5F6F3"
+                    },
+                    "&:hover .MuiOutlinedInput-notchedOutline": {
+                      borderColor: "#1C8379"
+                    },
+                    "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                      borderColor: "#1C8379"
+                    }
+                  }}
                 >
-                  <MenuItem value="قيد المراجعة">قيد المراجعة</MenuItem>
-                  <MenuItem value="مقبولة">مقبولة</MenuItem>
-                  <MenuItem value="مرفوضة">مرفوضة</MenuItem>
+                  <MenuItem value="قيد المراجعة" sx={{ fontFamily: "Cairo" }}>
+                     قيد المراجعة
+                  </MenuItem>
+                  <MenuItem value="مقبولة" sx={{ fontFamily: "Cairo" }}>
+                     مقبولة
+                  </MenuItem>
+                  <MenuItem value="مرفوضة" sx={{ fontFamily: "Cairo" }}>
+                     مرفوضة
+                  </MenuItem>
                 </Select>
               </FormControl>
             </Box>
           )}
         </DialogContent>
-        <DialogActions>
+        
+        <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
           <Button 
             onClick={() => setEditDialogOpen(false)}
-            sx={{ fontFamily: "Cairo", color: "#666" }}
+            sx={{ 
+              fontFamily: "Cairo", 
+              color: "#666",
+              fontWeight: 600,
+              px: 3
+            }}
           >
             إلغاء
           </Button>
           <Button 
             onClick={handleSaveEdit}
             variant="contained"
+            disabled={!selectedRequest?.status}
             sx={{ 
               fontFamily: "Cairo", 
               bgcolor: "#1C8379",
-              "&:hover": { bgcolor: "#15645d" }
+              fontWeight: 600,
+              px: 4,
+              "&:hover": { bgcolor: "#15645d" },
+              "&:disabled": { bgcolor: "#ccc" }
             }}
           >
-            حفظ
+            حفظ التغييرات
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* ← Snackbar للرسائل المنسّقة */}
+      <Snackbar 
+        open={snackbar.open} 
+        autoHideDuration={4000} 
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        sx={{ mt: 8 }} // مسافة من الأعلى
+      >
+        <Alert 
+          onClose={handleCloseSnackbar} 
+          severity={snackbar.severity}
+          variant="filled"
+          sx={{ 
+            width: '100%',
+            fontFamily: "Cairo",
+            fontWeight: 600,
+            fontSize: '16px',
+            '& .MuiAlert-icon': {
+              fontSize: '24px'
+            },
+            '& .MuiAlert-message': {
+              display: 'flex',
+              alignItems: 'center'
+            }
+          }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

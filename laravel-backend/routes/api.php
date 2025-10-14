@@ -14,6 +14,7 @@ use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Student\OpportunitiesController as StudentOpportunitiesController;
 use App\Http\Controllers\Student\requetsController;
 use App\Http\Controllers\University\AccountController as UniversityAccountController;
+use App\Http\Controllers\University\UniversityRequestController;
 use App\Http\Controllers\Common\DistinguishedController;
 
 // ====================================
@@ -31,6 +32,7 @@ Route::get('/users', [UserController::class, 'index']);
 // Protected Routes (Auth Required)
 // ====================================
 Route::middleware('auth:sanctum')->group(function () {
+<<<<<<< HEAD
 
     // ===== Student =====
     Route::get('/student/opportunities', [StudentOpportunitiesController::class, 'index']);
@@ -39,6 +41,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/student/applications', [requetsController::class, 'getApplications']);
 
     // ===== Company =====
+=======
+    
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('distinguished', [DistinguishedController::class, 'index']);
+    
+    // =====================================
+    // Company Routes
+    // =====================================
+>>>>>>> 4fd62950399fbe1ca537073268b6393ba1ac9a8d
     Route::prefix('company')->group(function () {
         Route::get('/', [CompanyController::class, 'info']);
         Route::get('account/profile', [CompanyAccountController::class, 'profile']);
@@ -59,6 +70,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('university')->group(function () {
         Route::get('account/profile', [UniversityAccountController::class, 'profile']);
         Route::post('account/update', [UniversityAccountController::class, 'updateProfile']);
+        Route::get('requests', [UniversityRequestController::class, 'index']);
+        Route::put('requests/{id}/status', [UniversityRequestController::class, 'updateStatus']);
+        Route::get('download/{type}/{applicationId}', [UniversityRequestController::class, 'downloadFile'])
+            ->where(['type' => 'report|letter', 'applicationId' => '[0-9]+']);
     });
 
     // ===== Common =====
