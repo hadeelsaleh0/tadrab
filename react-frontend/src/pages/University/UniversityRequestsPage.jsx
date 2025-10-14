@@ -168,18 +168,19 @@ export default function UniversityRequestsPage() {
         // ← تنسيق البيانات للفرونت مع معالجة القيم المفقودة
         const formattedRequests = data.map(item => ({
           id: item.application_id,
-          studentName: item.studentName || "غير محدد", // ← قيمة افتراضية
-          studentNumber: item.university_id_number || "غير محدد", // ← قيمة افتراضية
+          studentName: item.studentName || "غير محدد",
+          studentNumber: item.university_id_number || "غير محدد",
           major: item.major || "غير محدد",
           faculty: item.faculty || "غير محدد", 
-          companyName: item.companyName || "غير محدد",
+          companyName: item.companyName || item.field_of_work || "غير محدد",
           opportunityTitle: item.opportunityTitle || "غير محدد",
           status: item.university_status || "قيد المراجعة",
           appliedAt: item.applied_at,
-          trainingLetter: !!item.company_letter,
-          report: !!item.student_report,
+          trainingLetter: !!item.certificate_path, // شهادة التدريب من evaluations
+          report: !!item.student_report, // التقرير من training_reports
           studentReportPath: item.student_report,
           companyLetterPath: item.company_letter,
+          certificatePath: item.certificate_path, // إضافة مسار الشهادة
           applicationStatus: item.application_status
         }));
 
@@ -187,9 +188,14 @@ export default function UniversityRequestsPage() {
         setRequests(formattedRequests);
         setFilteredRequests(formattedRequests);
         
+        if (formattedRequests.length === 0) {
+          showMessage("لا توجد طلبات تدريب مع تقارير أو خطابات حالياً", 'info');
+        }
+        
       } catch (error) {
         console.error("خطأ في جلب البيانات:", error);
         setError(error.message);
+        showMessage(`خطأ في جلب البيانات: ${error.message}`, 'error');
       } finally {
         setLoading(false);
       }
@@ -286,7 +292,7 @@ export default function UniversityRequestsPage() {
   };
 
   const downloadTrainingLetter = async (request) => {
-    if (!request.companyLetterPath) {
+    if (!request.trainingLetter) {
       showMessage("خطاب التدريب غير متوفر", 'warning');
       return;
     }
@@ -298,13 +304,25 @@ export default function UniversityRequestsPage() {
         method: 'GET',
         headers: {
           "Authorization": `Bearer ${localStorage.getItem("token")}`,
-          "Accept": "application/pdf"
         }
       });
 
+      console.log("Response status:", response.status);
+      console.log("Response headers:", response.headers);
+
       if (response.ok) {
+        // التحقق من نوع المحتوى
+        const contentType = response.headers.get('content-type');
+        console.log("Content type:", contentType);
+
         const blob = await response.blob();
+        console.log("Blob size:", blob.size);
         
+        if (blob.size === 0) {
+          showMessage("الملف فارغ أو تالف", 'error');
+          return;
+        }
+
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.style.display = 'none';
@@ -318,19 +336,32 @@ export default function UniversityRequestsPage() {
         
         showMessage("تم تحميل خطاب التدريب بنجاح", 'success');
         console.log("تم تحميل خطاب التدريب بنجاح");
+        
       } else {
-        const errorText = await response.text();
-        console.error("خطأ في التحميل:", errorText);
-        showMessage(`فشل في تحميل خطاب التدريب: ${errorText}`, 'error');
+        // محاولة قراءة رسالة الخطأ
+        const contentType = response.headers.get('content-type');
+        let errorMessage = 'فشل في تحميل خطاب التدريب';
+        
+        if (contentType && contentType.includes('application/json')) {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorData.message || errorMessage;
+          console.error("خطأ JSON:", errorData);
+        } else {
+          const errorText = await response.text();
+          errorMessage = errorText || errorMessage;
+          console.error("خطأ نصي:", errorText);
+        }
+        
+        showMessage(`${errorMessage} (${response.status})`, 'error');
       }
     } catch (error) {
-      console.error("خطأ في التحميل:", error);
-      showMessage("حدث خطأ أثناء تحميل خطاب التدريب", 'error');
+      console.error("خطأ في الشبكة:", error);
+      showMessage(`حدث خطأ في الاتصال: ${error.message}`, 'error');
     }
   };
 
   const downloadReport = async (request) => {
-    if (!request.studentReportPath) {
+    if (!request.report) {
       showMessage("تقرير الطالب غير متوفر", 'warning');
       return;
     }
@@ -342,13 +373,25 @@ export default function UniversityRequestsPage() {
         method: 'GET',
         headers: {
           "Authorization": `Bearer ${localStorage.getItem("token")}`,
-          "Accept": "application/pdf"
         }
       });
 
+      console.log("Response status:", response.status);
+      console.log("Response headers:", response.headers);
+
       if (response.ok) {
+        // التحقق من نوع المحتوى
+        const contentType = response.headers.get('content-type');
+        console.log("Content type:", contentType);
+
         const blob = await response.blob();
+        console.log("Blob size:", blob.size);
         
+        if (blob.size === 0) {
+          showMessage("الملف فارغ أو تالف", 'error');
+          return;
+        }
+
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.style.display = 'none';
@@ -362,14 +405,27 @@ export default function UniversityRequestsPage() {
         
         showMessage("تم تحميل التقرير بنجاح", 'success');
         console.log("تم تحميل التقرير بنجاح");
+        
       } else {
-        const errorText = await response.text();
-        console.error("خطأ في التحميل:", errorText);
-        showMessage(`فشل في تحميل التقرير: ${errorText}`, 'error');
+        // محاولة قراءة رسالة الخطأ
+        const contentType = response.headers.get('content-type');
+        let errorMessage = 'فشل في تحميل التقرير';
+        
+        if (contentType && contentType.includes('application/json')) {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorData.message || errorMessage;
+          console.error("خطأ JSON:", errorData);
+        } else {
+          const errorText = await response.text();
+          errorMessage = errorText || errorMessage;
+          console.error("خطأ نصي:", errorText);
+        }
+        
+        showMessage(`${errorMessage} (${response.status})`, 'error');
       }
     } catch (error) {
-      console.error("خطأ في التحميل:", error);
-      showMessage("حدث خطأ أثناء تحميل التقرير", 'error');
+      console.error("خطأ في الشبكة:", error);
+      showMessage(`حدث خطأ في الاتصال: ${error.message}`, 'error');
     }
   };
 
@@ -741,12 +797,13 @@ export default function UniversityRequestsPage() {
                               color: "#fff",
                               fontFamily: "Cairo",
                               fontWeight: 600,
+                              fontSize: "12px",
                               "&:hover": {
                                 bgcolor: request.trainingLetter ? "#15645d" : "#ccc",
                               },
                             }}
                           >
-                            خطاب التدريب
+                            {request.trainingLetter ? "شهادة التدريب" : "لا توجد شهادة"}
                           </Button>
                           <Button
                             size="small"
@@ -758,12 +815,13 @@ export default function UniversityRequestsPage() {
                               color: "#fff",
                               fontFamily: "Cairo",
                               fontWeight: 600,
+                              fontSize: "12px",
                               "&:hover": {
                                 bgcolor: request.report ? "#15645d" : "#ccc",
                               },
                             }}
                           >
-                            التقرير
+                            {request.report ? "التقرير" : "لا يوجد تقرير"}
                           </Button>
                         </Box>
                         <Button

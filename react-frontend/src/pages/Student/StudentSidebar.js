@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   Card, Avatar, Typography, Box, Button,
   IconButton, Drawer, useMediaQuery,
-  Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions // ← إضافة
+  Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
@@ -11,9 +11,10 @@ import { useNavigate, useLocation } from "react-router-dom";
 export default function StudentSidebar({ mode = "auto", current = "browse", onPageChange }) {
   const isMobile = useMediaQuery("(max-width:900px)");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false); // ← إضافة state
-  const [studentName] = useState("اسم الطالب");
-  const [studentImage] = useState("");
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const [studentName, setStudentName] = useState("اسم الطالب"); // State للاسم
+  const [studentImage, setStudentImage] = useState(""); // State للصورة
+  const [loading, setLoading] = useState(true); // State للتحميل
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -28,20 +29,57 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
     };
   }, [drawerOpen]);
 
+  // جلب بيانات الطالب من API
   useEffect(() => {
-    // جلب بيانات الطالب من API (مؤقتاً معطل)
-    // fetch("/api/student/profile", {
-    //   headers: {
-    //     "Authorization": "Bearer " + localStorage.getItem("token"),
-    //     "Content-Type": "application/json",
-    //   },
-    // })
-    //   .then(res => res.json())
-    //   .then(data => {
-    //     setStudentName(data.name || "");
-    //     setStudentImage(data.img || "");
-    //   })
-    //   .catch(error => console.error("Error fetching student data:", error));
+    const fetchStudentProfile = async () => {
+      try {
+        setLoading(true);
+        const token = localStorage.getItem("token");
+        
+        if (!token) {
+          console.log("No token found");
+          setLoading(false);
+          return;
+        }
+
+        console.log('🔄 Fetching student profile for sidebar...');
+
+        const response = await fetch("http://127.0.0.1:8000/api/student/profile", {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+          },
+        });
+
+        console.log('📡 Sidebar API response status:', response.status);
+
+        if (response.ok) {
+          const data = await response.json();
+          console.log('👤 Student profile data for sidebar:', data);
+          
+          // تحديث البيانات
+          setStudentName(data.name || "اسم الطالب");
+          setStudentImage(data.image_url || "");
+          
+          console.log('✅ Profile data updated in sidebar:', {
+            name: data.name,
+            image_url: data.image_url
+          });
+        } else {
+          console.error("❌ Failed to fetch profile:", response.status);
+          // الاحتفاظ بالقيم الافتراضية
+        }
+      } catch (error) {
+        console.error("❌ Error fetching student profile:", error);
+        // الاحتفاظ بالقيم الافتراضية
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStudentProfile();
   }, []);
  
   const isOverlay = mode === "overlay" || (mode === "auto" && isMobile);
@@ -65,7 +103,6 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
     }
   };
 
-  // ← تحديث دالة الـ logout مع Dialog
   const handleLogoutClick = () => {
     setLogoutDialogOpen(true);
   };
@@ -76,7 +113,6 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
     try {
       const token = localStorage.getItem('token');
       
-      // محاولة تسجيل الخروج من السيرفر
       if (token) {
         const response = await fetch('http://127.0.0.1:8000/api/logout', {
           method: 'POST',
@@ -92,18 +128,15 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
         }
       }
       
-      // مسح البيانات من localStorage
       localStorage.removeItem('token');
       localStorage.removeItem('userRole');
       localStorage.removeItem('userData');
       
-      // إعادة توجيه للصفحة الرئيسية
       window.location.href = '/login';
       
     } catch (error) {
       console.error('خطأ في تسجيل الخروج:', error);
       
-      // حتى لو فشل الاتصال، امسح البيانات المحلية
       localStorage.removeItem('token');
       localStorage.removeItem('userRole');
       localStorage.removeItem('userData');
@@ -147,6 +180,7 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
         </IconButton>
       )}
 
+      {/* الصورة الشخصية */}
       <Avatar
         src={studentImage}
         sx={{ 
@@ -155,15 +189,34 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
           bgcolor: "#E5E7EB", 
           mx: "auto", 
           boxShadow: "0 2px 8px #317B7444",
-          border: "2px solid #fff"
+          border: "2px solid #fff",
+          fontSize: "28px",
+          fontWeight: 700,
+          color: "#1C8379"
         }}
-      />
+      >
+        {/* إذا لم تكن هناك صورة، اعرض الحرف الأول من الاسم */}
+        {!studentImage && studentName ? studentName.charAt(0) : "ط"}
+      </Avatar>
+
+      {/* اسم الطالب */}
       <Typography
         variant="body1"
         color="#fff"
-        sx={{ textAlign: "center", width: "100%", fontFamily: "Cairo", fontWeight: 900, fontSize: 28, letterSpacing: "1px", mt: 2 }}
+        sx={{ 
+          textAlign: "center", 
+          width: "100%", 
+          fontFamily: "Cairo", 
+          fontWeight: 900, 
+          fontSize: 28, 
+          letterSpacing: "1px", 
+          mt: 2,
+          // إضافة تأثير التحميل
+          opacity: loading ? 0.7 : 1,
+          transition: "opacity 0.3s ease"
+        }}
       >
-        {studentName}
+        {loading ? "جاري التحميل..." : studentName}
       </Typography>
 
       <Box sx={{ width: "100%", mt: 4, px: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -189,10 +242,11 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
           </Button>
         ))}
       </Box>
+
       <Box sx={{ width: "100%", mt: 6, display: "flex", justifyContent: "center" }}>
         <Button
           variant="contained"
-          onClick={handleLogoutClick} // ← استخدام الدالة الجديدة
+          onClick={handleLogoutClick}
           sx={{
             borderRadius: 3, fontWeight: 900, width: "80%", fontFamily: "Cairo", fontSize: 20,
             bgcolor: "#E9F8F6", boxShadow: "0 2px 8px #1C837944", py: 2,
@@ -230,7 +284,6 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
           {sidebarContent}
         </Drawer>
         
-        {/* ← Dialog للتأكيد */}
         <Dialog 
           open={logoutDialogOpen} 
           onClose={handleLogoutCancel}
@@ -309,7 +362,6 @@ export default function StudentSidebar({ mode = "auto", current = "browse", onPa
     <>
       {sidebarContent}
       
-      {/* ← Dialog للتأكيد */}
       <Dialog 
         open={logoutDialogOpen} 
         onClose={handleLogoutCancel}

@@ -33,35 +33,39 @@ export default function StudentAccountPage() {
     severity: "success",
   });
 
-
-
   useEffect(() => {
     fetchStudentData();
   }, []);
 
   const fetchStudentData = async () => {
     try {
-      // محاكاة API call - يمكن استبداله بـ API حقيقي لاحقاً
-      const response = await fetch("/api/student/account/profile", {
+      const response = await fetch("http://127.0.0.1:8000/api/student/profile", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Accept": "application/json",
+          "Content-Type": "application/json"
         },
       });
       
       if (response.ok) {
         const data = await response.json();
+        console.log("Student profile data:", data);
         setStudent({
-          img: data.img || "",
+          img: data.image_url || "",
           name: data.name || "",
           email: data.email || "",
-          specialty: data.specialty || "",
-          cv: data.cv || "",
-          cvFileName: data.cvFileName || "",
+          specialty: data.major || "",
+          faculty: data.faculty || "",
+          cv: data.cv_url || "",
+          cvFileName: data.cv_filename || "",
         });
+      } else {
+        console.error("Failed to fetch profile:", response.status);
+        showSnackbar("حدث خطأ في جلب بيانات الحساب", "error");
       }
     } catch (error) {
       console.error("Error fetching student data:", error);
-      // في حالة فشل الـ API، نبقي البيانات الافتراضية
+      showSnackbar("حدث خطأ في الاتصال بالخادم", "error");
     }
   };
 
@@ -87,7 +91,7 @@ export default function StudentAccountPage() {
     const formData = new FormData();
 
     if (imageFile) {
-      formData.append("img", imageFile);
+      formData.append("image", imageFile);
     }
 
     if (cvFile) {
@@ -95,7 +99,7 @@ export default function StudentAccountPage() {
     }
 
     try {
-      const response = await fetch("/api/student/account/update", {
+      const response = await fetch("http://127.0.0.1:8000/api/student/profile/update", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -104,20 +108,43 @@ export default function StudentAccountPage() {
       });
 
       if (response.ok) {
-        await response.json();
-        showSnackbar("تم حفظ التعديلات بنجاح", "success");
-        setEdit(false);
-        setImageFile(null);
-        setCvFile(null);
+        const result = await response.json();
+        console.log("Update result:", result);
+        
+        if (result.success) {
+          showSnackbar("تم حفظ التعديلات بنجاح", "success");
+          
+          // تحديث البيانات المحلية بالبيانات الجديدة
+          setStudent(prev => ({
+            ...prev,
+            img: result.profile.image_url || prev.img,
+            name: result.profile.name || prev.name,
+            email: result.profile.email || prev.email,
+            specialty: result.profile.major || prev.specialty,
+            faculty: result.profile.faculty || prev.faculty,
+            cvFileName: result.profile.cv_filename || prev.cvFileName
+          }));
+
+          setEdit(false);
+          setImageFile(null);
+          setCvFile(null);
+        } else {
+          showSnackbar(result.message || "حدث خطأ أثناء الحفظ", "error");
+        }
       } else {
-        showSnackbar("حدث خطأ أثناء الحفظ", "error");
+        const errorData = await response.json();
+        console.error("Update failed:", errorData);
+        
+        if (errorData.validation_errors) {
+          const errors = Object.values(errorData.validation_errors).flat();
+          showSnackbar(errors[0] || "حدث خطأ في البيانات المدخلة", "error");
+        } else {
+          showSnackbar(errorData.error || "حدث خطأ أثناء الحفظ", "error");
+        }
       }
     } catch (error) {
       console.error("Error:", error);
-      showSnackbar("تم حفظ التعديلات محلياً", "success");
-      setEdit(false);
-      setImageFile(null);
-      setCvFile(null);
+      showSnackbar("حدث خطأ في الاتصال بالخادم", "error");
     } finally {
       setLoading(false);
     }
@@ -226,16 +253,21 @@ export default function StudentAccountPage() {
             <Typography color="#434E58">{student.email}</Typography>
           </Box>
 
+          {/* الكلية */}
+          <Box sx={{ mb: 2 }}>
+            <Typography fontWeight={700} color="#317B74" sx={{ mb: 0.5 }}>
+              الكلية:
+            </Typography>
+            <Typography color="#434E58">{student.faculty || "غير محدد"}</Typography>
+          </Box>
+
           {/* التخصص */}
           <Box sx={{ mb: 2 }}>
             <Typography fontWeight={700} color="#317B74" sx={{ mb: 0.5 }}>
               التخصص:
             </Typography>
-            <Typography color="#434E58">{student.specialty}</Typography>
+            <Typography color="#434E58">{student.specialty || "غير محدد"}</Typography>
           </Box>
-
-
-
 
           {/* رفع السيرة الذاتية */}
           <Box sx={{ mb: 2 }}>

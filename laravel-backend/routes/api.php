@@ -39,10 +39,23 @@ Route::middleware('auth:sanctum')->group(function () {
     // ====================================
     // Student Routes
     // ====================================
-    Route::get('/student/opportunities', [StudentOpportunitiesController::class, 'index']);
-    Route::get('/student/opportunities/filter', [StudentOpportunitiesController::class, 'getOpportunities']);
-    Route::post('/student/apply', [StudentOpportunitiesController::class, 'apply']);
-    Route::get('/student/applications', [requetsController::class, 'getApplications']);
+    Route::prefix('student')->group(function () {
+        Route::get('/opportunities', [StudentOpportunitiesController::class, 'getOpportunities']);
+        Route::get('/application-status', [StudentOpportunitiesController::class, 'getApplicationStatus']);
+        Route::post('/apply', [StudentOpportunitiesController::class, 'apply']);
+        
+        Route::get('/applications', [requetsController::class, 'getApplications']);
+        Route::post('/upload-report', [requetsController::class, 'uploadReport']);
+        Route::get('/download-report/{opportunityId}', [requetsController::class, 'downloadReport']);
+        
+        Route::get('/download-training-letter/{opportunityId}', [requetsController::class, 'downloadTrainingLetter']);
+
+        // Account management routes
+        Route::get('/profile', [\App\Http\Controllers\Student\AccountController::class, 'profile']);
+        Route::post('/profile/update', [\App\Http\Controllers\Student\AccountController::class, 'updateProfile']);
+        Route::get('/cv/download', [\App\Http\Controllers\Student\AccountController::class, 'downloadCV']);
+        Route::delete('/cv', [\App\Http\Controllers\Student\AccountController::class, 'deleteCV']);
+    });
 
     // ====================================
     // Company Routes
@@ -67,12 +80,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // University Routes
     // ====================================
     Route::prefix('university')->group(function () {
-        Route::get('account/profile', [UniversityAccountController::class, 'profile']);
-        Route::post('account/update', [UniversityAccountController::class, 'updateProfile']);
-        Route::get('requests', [UniversityRequestController::class, 'index']);
-        Route::put('requests/{id}/status', [UniversityRequestController::class, 'updateStatus']);
-        Route::get('download/{type}/{applicationId}', [UniversityRequestController::class, 'downloadFile'])
-            ->where(['type' => 'report|letter', 'applicationId' => '[0-9]+']);
+        Route::get('/requests', [\App\Http\Controllers\University\UniversityRequestController::class, 'index']);
+        Route::put('/requests/{id}/status', [\App\Http\Controllers\University\UniversityRequestController::class, 'updateStatus']);
+        Route::get('/download/{type}/{applicationId}', [\App\Http\Controllers\University\UniversityRequestController::class, 'downloadFile']);
     });
 
     // ====================================

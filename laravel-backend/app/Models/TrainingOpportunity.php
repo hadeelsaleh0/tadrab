@@ -6,13 +6,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class TrainingOpportunity  extends Model
+class TrainingOpportunity extends Model
 {
     /** @use HasFactory<\Database\Factories\TrainingOpportunityFactory> */
     use HasFactory;
     use SoftDeletes;
 
     protected $table = 'training_opportunities'; 
+    protected $primaryKey = 'opportunity_id';
+    protected $keyType = 'int';
 
     protected $fillable = [
         'company_id',
@@ -24,12 +26,11 @@ class TrainingOpportunity  extends Model
         'training_type',
         'max_trainees',
         'status',
-    ];		
-    protected $primaryKey = 'opportunity_id';
-     
+    ];
 
-    function company(){
-        return $this->belongsTo(company::class, 'company_id', 'id');
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id', 'id'); 
     }
      function evaluation(){
         return $this->hasMany(evaluation::class);
