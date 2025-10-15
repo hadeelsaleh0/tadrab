@@ -30,7 +30,7 @@ class AuthController extends Controller
         if ($remember) {
             $token = $user->createToken('API Token', ['*'], now()->addDays(7))->plainTextToken;
         } else {
-            $token = $user->createToken('API Token', ['*'], now()->addDay())->plainTextToken;
+            $token = $user->createToken('API Token', ['*'], now()->addDays(1))->plainTextToken;
         }
 
         return response()->json([

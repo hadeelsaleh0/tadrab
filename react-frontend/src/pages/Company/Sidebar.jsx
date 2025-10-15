@@ -29,7 +29,7 @@ export default function Sidebar({ mode = "auto" }) {
 
   useEffect(() => {
     // جلب بيانات الشركة من API حساب الشركة الذي يحتوي على الصورة
-    fetch("/api/company/account/profile", {
+    fetch("http://localhost:8000/api/company/account/profile", {
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
         "Content-Type": "application/json",
