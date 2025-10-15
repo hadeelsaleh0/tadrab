@@ -90,3 +90,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ====================================
     Route::get('distinguished', [DistinguishedController::class, 'index']);
 });
+
+Route::get('/distinguished', [\App\Http\Controllers\Common\DistinguishedController::class, 'index']);
+Route::get('/student-profile/{studentId}', [\App\Http\Controllers\Common\DistinguishedController::class, 'getStudentProfile']);
+Route::get('/download-cv/{studentId}', [\App\Http\Controllers\Common\DistinguishedController::class, 'downloadCV']);
