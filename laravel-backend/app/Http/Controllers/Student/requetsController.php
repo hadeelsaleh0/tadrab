@@ -78,57 +78,66 @@ class requetsController extends Controller
                 'applications_count' => $applications->count()
             ]);
 
-            $formattedApplications = $applications->map(function ($app) {
-                return [
-                    'id' => $app->opportunity_id, 
-                    'application_id' => $app->application_id,
-                    'student_id' => $app->student_id,
-                    'opportunity_id' => $app->opportunity_id,
-                    'status' => $app->status,
-                    'applied_at' => $app->applied_at,
-                    'created_at' => $app->application_created_at,
-                    'updated_at' => $app->application_updated_at,
-                    
-                    'opportunity' => [
-                        'title' => $app->opportunity_title,
-                        'description' => $app->opportunity_description,
-                        'start_date' => $app->start_date,
-                        'end_date' => $app->end_date,
-                        'training_type' => $app->training_type,
-                        
-                        'company' => [
-                            'field_of_work' => $app->field_of_work,
-                            'image' => $app->company_image,
-                            'image_url' => $app->company_image ? asset('storage/' . $app->company_image) : null,
-                            
-                            'user' => [
-                                'name' => $app->company_name,
-                                'email' => $app->company_email
-                            ]
-                        ]
-                    ],
-                    
-                    'report' => [
-                        'report_id' => $app->report_id,
-                        'student_report' => $app->student_report,
-                        'report_url' => $app->student_report ? asset('storage/reports/' . $app->student_report) : null,
-                        'company_letter' => $app->company_letter,
-                        'company_letter_url' => $app->company_letter ? asset('storage/letters/' . $app->company_letter) : null,
-                        'university_status' => $app->university_status,
-                        'uploaded_at' => $app->report_created_at,
-                        'last_updated' => $app->report_last_updated,
-                        'has_report' => !empty($app->student_report),
-                        'has_company_letter' => !empty($app->company_letter)
-                    ],
-                    
-                    'training_letter' => [
-                        'file_name' => $app->certificate_path ? basename($app->certificate_path) : null,
-                        'file_url' => $app->certificate_path ? asset('storage/' . $app->certificate_path) : null,
-                        'has_letter' => !empty($app->certificate_path),
-                        'created_at' => $app->evaluation_created_at
-                    ]
-                ];
-            });
+            $formattedApplications = $applications->map(function ($app) use ($applications) {
+    // إذا الطلب هو الوحيد المقبول للطالب، نترك حالته
+    if ($app->status === 'accepted') {
+        $status = 'accepted';
+    } else {
+        // كل الطلبات الأخرى تصبح مرفوضة
+        $status = 'rejected';
+    }
+
+    return [
+        'id' => $app->opportunity_id,
+        'application_id' => $app->application_id,
+        'student_id' => $app->student_id,
+        'opportunity_id' => $app->opportunity_id,
+        'status' => $status, // الحالة بعد التعديل
+        'applied_at' => $app->applied_at,
+        'created_at' => $app->application_created_at,
+        'updated_at' => $app->application_updated_at,
+        
+        'opportunity' => [
+            'title' => $app->opportunity_title,
+            'description' => $app->opportunity_description,
+            'start_date' => $app->start_date,
+            'end_date' => $app->end_date,
+            'training_type' => $app->training_type,
+            
+            'company' => [
+                'field_of_work' => $app->field_of_work,
+                'image' => $app->company_image,
+                'image_url' => $app->company_image ? asset('storage/' . $app->company_image) : null,
+                
+                'user' => [
+                    'name' => $app->company_name,
+                    'email' => $app->company_email
+                ]
+            ]
+        ],
+        
+        'report' => [
+            'report_id' => $app->report_id,
+            'student_report' => $app->student_report,
+            'report_url' => $app->student_report ? asset('storage/reports/' . $app->student_report) : null,
+            'company_letter' => $app->company_letter,
+            'company_letter_url' => $app->company_letter ? asset('storage/letters/' . $app->company_letter) : null,
+            'university_status' => $app->university_status,
+            'uploaded_at' => $app->report_created_at,
+            'last_updated' => $app->report_last_updated,
+            'has_report' => !empty($app->student_report),
+            'has_company_letter' => !empty($app->company_letter)
+        ],
+        
+        'training_letter' => [
+            'file_name' => $app->certificate_path ? basename($app->certificate_path) : null,
+            'file_url' => $app->certificate_path ? asset('storage/' . $app->certificate_path) : null,
+            'has_letter' => !empty($app->certificate_path),
+            'created_at' => $app->evaluation_created_at
+        ]
+    ];
+});
+
 
             return response()->json($formattedApplications, 200);
 

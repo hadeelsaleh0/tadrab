@@ -37,30 +37,52 @@ class RequestsController extends Controller
     }
 
     public function updateStatus(Request $request, $id)
-    {
-        $request->validate([
-            'status' => 'required|in:accepted,rejected,pending'
-        ]);
+{
+    $request->validate([
+        'status' => 'required|in:accepted,rejected,pending'
+    ]);
 
-        $application = \App\Models\Application::where('application_id', $id)->firstOrFail();
-        $application->status = $request->status;
-        $application->save();
+    $application = \App\Models\Application::where('application_id', $id)->firstOrFail();
+    $application->status = $request->status;
+    $application->save();
 
-        $student = $application->student;
-        $user = $student ? $student->user : null;
-        $email = $user ? $user->email : null;
-        $name = $user ? $user->name : '';
+    $student = $application->student;
+    $user = $student ? $student->user : null;
+    $email = $user ? $user->email : null;
+    $name = $user ? $user->name : '';
 
-        if ($email && in_array($request->status, ['accepted', 'rejected'])) {
-            $msg = $request->status === 'accepted'
-                ? 'تهانينا! تم قبول طلبك للتدريب.'
-                : 'نأسف، تم رفض طلبك للتدريب.';
-            \Mail::to($email)->send(new \App\Mail\ApplicationStatusMail($name, $msg));
+    if ($request->status === 'accepted' && $student) {
+        // رفض جميع الطلبات الأخرى لنفس الطالب
+        \App\Models\Application::where('student_id', $student->id)
+            ->where('application_id', '!=', $id)
+            ->update(['status' => 'rejected']);
+
+        // إرسال إيميلات للطلبات المرفوضة الأخرى
+        $otherApplications = \App\Models\Application::where('student_id', $student->id)
+            ->where('application_id', '!=', $id)
+            ->get();
+
+        foreach ($otherApplications as $otherApp) {
+            $otherUser = $otherApp->student->user ?? null;
+            if ($otherUser && $otherUser->email) {
+            Mail::to($otherUser->email)->send(new \App\Mail\ApplicationStatusMail(
+                    $otherUser->name,
+                    'نأسف، تم رفض طلبك للتدريب لأنك تم قبولك في فرصة أخرى.'
+                ));
+            }
         }
-
-        return response()->json([
-            'id' => $application->application_id,
-            'status' => $application->status,
-        ]);
     }
+
+    if ($email && in_array($request->status, ['accepted', 'rejected'])) {
+        $msg = $request->status === 'accepted'
+            ? 'تهانينا! تم قبول طلبك للتدريب.'
+            : 'نأسف، تم رفض طلبك للتدريب.';
+        Mail::to($email)->send(new \App\Mail\ApplicationStatusMail($name, $msg));
+    }
+
+    return response()->json([
+        'id' => $application->application_id,
+        'status' => $application->status,
+    ]);
+}
 }

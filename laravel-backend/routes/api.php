@@ -80,6 +80,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // University Routes
     // ====================================
     Route::prefix('university')->group(function () {
+        Route::get('/account/profile', [UniversityAccountController::class, 'profile']);
+        Route::post('/account/update', [UniversityAccountController::class, 'updateProfile']);
         Route::get('/requests', [\App\Http\Controllers\University\UniversityRequestController::class, 'index']);
         Route::put('/requests/{id}/status', [\App\Http\Controllers\University\UniversityRequestController::class, 'updateStatus']);
         Route::get('/download/{type}/{applicationId}', [\App\Http\Controllers\University\UniversityRequestController::class, 'downloadFile']);
@@ -90,3 +92,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ====================================
     Route::get('distinguished', [DistinguishedController::class, 'index']);
 });
+
+Route::get('/distinguished', [\App\Http\Controllers\Common\DistinguishedController::class, 'index']);
+Route::get('/student-profile/{studentId}', [\App\Http\Controllers\Common\DistinguishedController::class, 'getStudentProfile']);
+Route::get('/download-cv/{studentId}', [\App\Http\Controllers\Common\DistinguishedController::class, 'downloadCV']);
