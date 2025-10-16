@@ -24,7 +24,7 @@ export default function RequestsPage() {
   const [editId, setEditId] = React.useState(null);
 
   React.useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/requests", {
+    fetch("http://localhost:8000/api/requests", {
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
         "Content-Type": "application/json",
@@ -37,12 +37,41 @@ export default function RequestsPage() {
       });
   }, []);
 
-  function handleStatus(id, status) {
-    setRequests(requests =>
-      requests.map(r =>
-        r.id === id ? { ...r, status } : r
-      )
-    );
+  function handleStatus(id, status,  studentId) {
+    if (status === "accepted") {
+    // قبول هذا الطلب
+    fetch(`http://localhost:8000/api/requests/${id}/status`, {
+      method: "PUT",
+      headers: {
+        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status: "Accepted" }),
+    }).then(res => res.json())
+      .then(() => {
+        // رفض كل الطلبات الأخرى لنفس الطالب
+        const otherRequests = requests.filter(r => r.studentId === studentId && r.id !== id);
+        otherRequests.forEach(r => {
+          fetch(`http://localhost:8000/api/requests/${r.id}/status`, {
+            method: "PUT",
+            headers: {
+              "Authorization": "Bearer " + localStorage.getItem("token"),
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ status: "Rejected" }),
+          });
+        });
+
+        // تحديث الـ state محليًا لتحديث الواجهة
+        setRequests(prev =>
+          prev.map(r => {
+            if (r.id === id) return { ...r, status: "Accepted" };
+            if (r.studentId === studentId && r.id !== id) return { ...r, status: "Rejected" };
+            return r;
+          })
+        );
+      });
+  } else {
     fetch(`http://localhost:8000/api/requests/${id}/status`, {
       method: "PUT",
       headers: {
@@ -65,7 +94,7 @@ export default function RequestsPage() {
             setRequests(data);
           });
       });
-  }
+  }}
 
   // فلترة حسب البحث والفلتر
   const filtered = requests.filter(row =>
@@ -175,7 +204,7 @@ export default function RequestsPage() {
                             color="success"
                             variant="outlined"
                             sx={{ mx: 0.5, fontWeight: "bold" }}
-                            onClick={() => handleStatus(row.id, "accepted")}
+                            onClick={() => handleStatus(row.id, "accepted", row.studentId)}
                           >
                             مقبول
                           </Button>

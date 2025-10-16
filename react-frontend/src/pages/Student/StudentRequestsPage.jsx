@@ -359,25 +359,35 @@ export default function StudentRequestsPage() {
   useEffect(() => {
     fetchRequests();
   }, []);
+    const processedRequests = React.useMemo(() => {
+    const acceptedRequest = requests.find(r => r.status.toLowerCase() === "accepted");
+    return requests.map(r => {
+      if (acceptedRequest && r.id !== acceptedRequest.id) {
+        return { ...r, status: "rejected" };
+      }
+      return r;
+    });
+  }, [requests]);
 
-  useEffect(() => {
-    let filtered = requests;
-    
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (r) => r.opportunityTitle.toLowerCase().includes(query)
-          || r.companyName.toLowerCase().includes(query)
-      );
-    }
-    
-    if (statusFilter !== "") {
-      filtered = filtered.filter((r) => translateStatus(r.status) === statusFilter);
-    }
-    
-    setFilteredRequests(filtered);
-    setCurrentPage(1);
-  }, [searchQuery, statusFilter, requests]);
+
+    useEffect(() => {
+  let filtered = processedRequests;
+  
+  if (searchQuery.trim()) {
+    const query = searchQuery.toLowerCase();
+    filtered = filtered.filter(
+      (r) => r.opportunityTitle.toLowerCase().includes(query)
+        || r.companyName.toLowerCase().includes(query)
+    );
+  }
+  
+  if (statusFilter !== "") {
+    filtered = filtered.filter((r) => translateStatus(r.status) === statusFilter);
+  }
+  
+  setFilteredRequests(filtered);
+  setCurrentPage(1);
+}, [searchQuery, statusFilter, processedRequests]);
 
   const formatDate = (dateString) => {
     if (!dateString) return "غير محدد";
