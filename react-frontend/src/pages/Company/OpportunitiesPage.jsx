@@ -8,6 +8,8 @@ import Pagination from "@mui/material/Pagination";
 import Avatar from "@mui/material/Avatar";
 import Switch from "@mui/material/Switch";
 import Button from "@mui/material/Button";
+import Snackbar from "@mui/material/Snackbar";
+import MuiAlert from "@mui/material/Alert";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
@@ -22,6 +24,9 @@ export default function OpportunitiesPage() {
   const [page, setPage] = useState(1);
   const [opportunities, setOpportunities] = useState([]);
   const [companyImage, setCompanyImage] = useState("");
+  const [toast, setToast] = useState({ open: false, message: "", severity: "info" });
+  const showToast = (message, severity = "info") => setToast({ open: true, message, severity });
+  const handleToastClose = () => setToast(prev => ({ ...prev, open: false }));
 
   useEffect(() => {
     // جلب بيانات الفرص - تحديث URL
@@ -29,6 +34,7 @@ export default function OpportunitiesPage() {
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
         "Content-Type": "application/json",
+        "Accept": "application/json",
       },
     })
       .then(res => res.json())
@@ -41,7 +47,7 @@ export default function OpportunitiesPage() {
           endDate: op.end_date,
           type: op.training_type,
           traineesCount: op.max_trainees,
-          statusOpen: op.status === "open",
+          statusOpen: op.status === "open" || op.status === "active",
         }));
         setOpportunities(mapped);
       })
@@ -52,6 +58,7 @@ export default function OpportunitiesPage() {
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
         "Content-Type": "application/json",
+        "Accept": "application/json",
       },
     })
       .then(res => res.json())
@@ -72,6 +79,7 @@ export default function OpportunitiesPage() {
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + localStorage.getItem("token"),
+          "Accept": "application/json",
         },
         body: JSON.stringify({ status: newStatus ? "open" : "closed" }),
       });
@@ -118,7 +126,7 @@ export default function OpportunitiesPage() {
 
   const handleAddOpportunity = async () => {
     if (!form.title || !form.description || !form.startDate || !form.endDate || !form.type || !form.traineesCount) {
-      alert("يرجى تعبئة جميع الحقول");
+      showToast("يرجى تعبئة جميع الحقول", "warning");
       return;
     }
 
@@ -137,6 +145,7 @@ export default function OpportunitiesPage() {
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + localStorage.getItem("token"),
+          "Accept": "application/json",
         },
         body: JSON.stringify(data),
       });
@@ -147,14 +156,14 @@ export default function OpportunitiesPage() {
         // إضافة الفرصة الجديدة للقائمة
         setOpportunities(prev => [
           {
-            id: newOpportunity.id,
+            id: newOpportunity.opportunity_id || newOpportunity.id,
             title: newOpportunity.title,
             description: newOpportunity.description,
             startDate: newOpportunity.start_date,
             endDate: newOpportunity.end_date,
             type: newOpportunity.training_type,
             traineesCount: newOpportunity.max_trainees,
-            statusOpen: newOpportunity.status === 'open',
+            statusOpen: newOpportunity.status === 'open' || newOpportunity.status === 'active',
           },
           ...prev
         ]);
@@ -162,15 +171,27 @@ export default function OpportunitiesPage() {
         // إعادة تعيين النموذج وإغلاق النافذة
         setForm({ title: "", description: "", startDate: "", endDate: "", type: "", traineesCount: "" });
         setOpenAdd(false);
-        alert("تم إنشاء الفرصة بنجاح");
+        showToast("تم إنشاء الفرصة بنجاح", "success");
       } else {
-        const errorData = await res.json();
-        console.error("Error response:", errorData);
-        alert("حدث خطأ أثناء إضافة الفرصة");
+        let message = "حدث خطأ أثناء إضافة الفرصة";
+        try {
+          const ct = res.headers.get("content-type") || "";
+          if (ct.includes("application/json")) {
+            const errorData = await res.json();
+            console.error("Error response:", errorData);
+            message = errorData.message || message;
+          } else {
+            const text = await res.text();
+            console.error("Error response (text):", text);
+          }
+        } catch (e) {
+          console.error("Error parsing error response:", e);
+        }
+        showToast(message, "error");
       }
     } catch (error) {
       console.error("Error adding opportunity:", error);
-      alert("حدث خطأ أثناء إضافة الفرصة");
+      showToast("حدث خطأ أثناء إضافة الفرصة", "error");
     }
   };
 
@@ -227,6 +248,7 @@ export default function OpportunitiesPage() {
           headers: {
             "Authorization": "Bearer " + localStorage.getItem("token"),
             "Content-Type": "application/json",
+            "Accept": "application/json",
           },
         }).then(res => res.json());
 
@@ -238,7 +260,7 @@ export default function OpportunitiesPage() {
           endDate: op.end_date,
           type: op.training_type,
           traineesCount: op.max_trainees,
-          statusOpen: op.status === "open",
+          statusOpen: op.status === "open" || op.status === "active",
         }));
         setOpportunities(mapped);
         setEditOpen(false);
@@ -377,6 +399,17 @@ export default function OpportunitiesPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={3000}
+        onClose={handleToastClose}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <MuiAlert onClose={handleToastClose} severity={toast.severity} variant="filled" sx={{ width: "100%" }}>
+          {toast.message}
+        </MuiAlert>
+      </Snackbar>
 
       {/* نافذة تعديل فرصة */}
       <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth="sm" fullWidth>

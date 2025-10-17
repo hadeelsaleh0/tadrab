@@ -11,9 +11,15 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 
-function Th({ children }) { return <TableCell sx={{ fontWeight: 700, bgcolor: "#F9FAFB", fontFamily: "Cairo" }}>{children}</TableCell>; }
-function Td({ children }) { return <TableCell sx={{ py: 1.5, fontFamily: "Cairo" }}>{children}</TableCell>; }
+function Th({ children }) {
+  return <TableCell sx={{ fontWeight: 700, bgcolor: "#F9FAFB", fontFamily: "Cairo" }}>{children}</TableCell>;
+}
+function Td({ children }) {
+  return <TableCell sx={{ py: 1.5, fontFamily: "Cairo" }}>{children}</TableCell>;
+}
 
 export default function RequestsPage() {
   const perPage = 10;
@@ -21,82 +27,73 @@ export default function RequestsPage() {
   const [requests, setRequests] = React.useState([]);
   const [search, setSearch] = React.useState("");
   const [filter, setFilter] = React.useState("");
-  const [editId, setEditId] = React.useState(null);
+  const [loading, setLoading] = React.useState(false);
 
-  React.useEffect(() => {
+  // Snackbar state
+  const [notification, setNotification] = React.useState({
+    open: false,
+    message: "",
+    severity: "info"
+  });
+
+  // جلب الطلبات
+  const fetchRequests = React.useCallback(() => {
+    setLoading(true);
     fetch("http://localhost:8000/api/requests", {
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
         "Content-Type": "application/json",
+        "Accept": "application/json",
       },
     })
       .then(res => res.json())
-      .then(data => {
-        console.log("الطلبات بعد الجلب:", data); // اطبع هنا
-        setRequests(data);
-      });
+      .then(data => setRequests(data))
+      .finally(() => setLoading(false));
   }, []);
 
-  function handleStatus(id, status,  studentId) {
-    if (status === "accepted") {
-    // قبول هذا الطلب
-    fetch(`http://localhost:8000/api/requests/${id}/status`, {
-      method: "PUT",
-      headers: {
-        "Authorization": "Bearer " + localStorage.getItem("token"),
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ status: "Accepted" }),
-    }).then(res => res.json())
-      .then(() => {
-        // رفض كل الطلبات الأخرى لنفس الطالب
-        const otherRequests = requests.filter(r => r.studentId === studentId && r.id !== id);
-        otherRequests.forEach(r => {
-          fetch(`http://localhost:8000/api/requests/${r.id}/status`, {
-            method: "PUT",
-            headers: {
-              "Authorization": "Bearer " + localStorage.getItem("token"),
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ status: "Rejected" }),
-          });
-        });
+  React.useEffect(() => {
+    fetchRequests();
+  }, [fetchRequests]);
 
-        // تحديث الـ state محليًا لتحديث الواجهة
-        setRequests(prev =>
-          prev.map(r => {
-            if (r.id === id) return { ...r, status: "Accepted" };
-            if (r.studentId === studentId && r.id !== id) return { ...r, status: "Rejected" };
-            return r;
-          })
-        );
-      });
-  } else {
+  function handleStatus(id, status) {
+    const apiStatus = status.toLowerCase();
+    setLoading(true);
     fetch(`http://localhost:8000/api/requests/${id}/status`, {
       method: "PUT",
       headers: {
         "Authorization": "Bearer " + localStorage.getItem("token"),
         "Content-Type": "application/json",
+        "Accept": "application/json",
       },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status: apiStatus }),
     })
-      .then(res => res.json())
-      .then(() => {
-        // أعد جلب البيانات من السيرفر بعد التعديل
-        fetch("http://localhost:8000/api/requests", {
-          headers: {
-            "Authorization": "Bearer " + localStorage.getItem("token"),
-            "Content-Type": "application/json",
-          },
-        })
-          .then(res => res.json())
-          .then(data => {
-            setRequests(data);
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) {
+          setNotification({
+            open: true,
+            message: data.error || "خطأ في تعديل الحالة",
+            severity: "error"
           });
-      });
-  }}
+          throw new Error(data.error || "خطأ في تعديل الحالة");
+        }
+        fetchRequests();
+        setNotification({
+          open: true,
+          message: "تم تعديل الحالة بنجاح",
+          severity: "success"
+        });
+      })
+      .catch(err => {
+        setNotification({
+          open: true,
+          message: err.message || "حدث خطأ غير متوقع",
+          severity: "error"
+        });
+      })
+      .finally(() => setLoading(false));
+  }
 
-  // فلترة حسب البحث والفلتر
   const filtered = requests.filter(row =>
     (filter === "" || row.opportunityTitle === filter) &&
     (
@@ -108,17 +105,14 @@ export default function RequestsPage() {
 
   const pageCount = Math.ceil(filtered.length / perPage);
   const pageRows = filtered.slice((page - 1) * perPage, page * perPage);
-
-  // استخراج عناوين الفرص بدون تكرار
   const opportunityTitles = [...new Set(requests.map(r => r.opportunityTitle))];
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 1200, mx: "auto" }}>
+    <Box sx={{ width: '100%', maxWidth: 1200, mx: "auto", position: "relative" }}>
       <Stack spacing={3}>
         <Typography variant="h4" fontWeight={900} color="#317B74" sx={{ fontSize: { xs: 28, md: 38 }, textAlign: 'center', fontFamily: "Cairo" }}>
           طلبات التدريب
         </Typography>
-
         <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 2, mb: 1, alignItems: "center", justifyContent: 'flex-start' }}>
           <select
             value={filter}
@@ -151,7 +145,6 @@ export default function RequestsPage() {
               </option>
             ))}
           </select>
-
           <input
             type="text"
             placeholder="ابحث بالاسم أو الرقم..."
@@ -173,8 +166,8 @@ export default function RequestsPage() {
             }}
           />
         </Box>
-
-        <Card sx={{ borderRadius: 3, boxShadow: "0 4px 24px #1C83791A" }}>
+        <Card sx={{ borderRadius: 3, boxShadow: "0 4px 24px #1C83791A", position: "relative" }}>
+          {/* محتويات الجدول تظهر دائماً */}
           <TableContainer>
             <Table>
               <TableHead>
@@ -204,7 +197,8 @@ export default function RequestsPage() {
                             color="success"
                             variant="outlined"
                             sx={{ mx: 0.5, fontWeight: "bold" }}
-                            onClick={() => handleStatus(row.id, "accepted", row.studentId)}
+                            onClick={() => handleStatus(row.id, "accepted")}
+                            disabled={loading}
                           >
                             مقبول
                           </Button>
@@ -214,6 +208,7 @@ export default function RequestsPage() {
                             variant="outlined"
                             sx={{ mx: 0.5, fontWeight: "bold" }}
                             onClick={() => handleStatus(row.id, "rejected")}
+                            disabled={loading}
                           >
                             مرفوض
                           </Button>
@@ -236,7 +231,7 @@ export default function RequestsPage() {
                           backgroundColor: "#287871",
                           "&:hover": { backgroundColor: "#20635c" }
                         }}
-                        disabled={row.status === "Pending"}
+                        disabled={row.status === "Pending" || loading}
                         onClick={() => {
                           if (
                             row.status === "Accepted" ||
@@ -254,12 +249,38 @@ export default function RequestsPage() {
               </TableBody>
             </Table>
           </TableContainer>
-
           <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
             <Pagination count={pageCount} page={page} onChange={(_, val) => setPage(val)} color="primary" shape="rounded" sx={{ '& .MuiPaginationItem-root': { color: '#1C8379', fontWeight: 600, fontFamily: "Cairo" }, '& .Mui-selected': { bgcolor: '#1C8379 !important', color: '#fff' } }} />
           </Box>
+          {/* مؤشر التحميل يظهر فوق الجدول فقط عند التحميل */}
+          {loading && (
+            <Box sx={{
+              position: "absolute",
+              top: 0, left: 0, right: 0, bottom: 0,
+              bgcolor: "rgba(255,255,255,0.7)",
+              zIndex: 10,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center"
+            }}>
+              <Typography sx={{ fontFamily: "Cairo", fontWeight: "bold", color: "#317B74", fontSize: 22 }}>
+                جاري التحميل...
+              </Typography>
+            </Box>
+          )}
         </Card>
       </Stack>
+      {/* Snackbar للإشعارات */}
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={4000}
+        onClose={() => setNotification({ ...notification, open: false })}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert severity={notification.severity} sx={{ fontFamily: "Cairo", fontWeight: "bold" }}>
+          {notification.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

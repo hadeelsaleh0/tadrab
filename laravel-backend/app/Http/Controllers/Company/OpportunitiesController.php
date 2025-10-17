@@ -35,6 +35,7 @@ class OpportunitiesController extends Controller
         }
 
         $validated['company_id'] = $company->id;
+        $validated['status'] = 'open';
 
         $opportunity = TrainingOpportunity::create($validated);
         return response()->json($opportunity, 201);
