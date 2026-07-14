@@ -5,3 +5,12 @@
 # Node
 node_modules/
 react-frontend/node_modules/
+# Laravel
+vendor/
+.env
+.env.backup
+.env.production
+composer.lock
+
+# React production build 
+react-frontend/build/

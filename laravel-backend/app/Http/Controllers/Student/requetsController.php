@@ -32,6 +32,7 @@ class requetsController extends Controller
                 ->join('users', 'companies.user_id', '=', 'users.id')
                 ->leftJoin('training_reports', function($join) {
                     $join->on('training_reports.application_id', '=', 'applications.application_id')
+                    // لتجاهل التقارير المحذوفة منطقيًا.
                          ->whereNull('training_reports.deleted_at'); 
                 })
                 ->leftJoin('evaluations', function($join) {
@@ -75,12 +76,13 @@ class requetsController extends Controller
 
             Log::info('Applications fetched successfully', [
                 'student_id' => $studentId,
+                //تسجيل عدد الطلبات المسترجعة
                 'applications_count' => $applications->count()
             ]);
 
             $formattedApplications = $applications->map(function ($app) {
                 $certificatePath = $app->certificate_path;
-                $hasLetter = !empty($certificatePath) && \Storage::disk('public')->exists($certificatePath);
+                $hasLetter = !empty($certificatePath) && Storage::disk('public')->exists($certificatePath);
                 $fileUrl = $hasLetter ? asset('storage/' . $certificatePath) : null;
 
                 return [

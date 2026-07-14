@@ -19,7 +19,7 @@ class ForgotPasswordController extends Controller
         $code = rand(100000, 999999);
         Cache::put('reset_code_' . $email, $code, now()->addMinutes(10));
 
-        \Mail::to($email)->send(new \App\Mail\ResetPasswordCodeMail($code));
+        Mail::to($email)->send(new \App\Mail\ResetPasswordCodeMail($code));
 
         return response()->json(['message' => 'تم إرسال الكود إلى بريدك الإلكتروني']);
     }

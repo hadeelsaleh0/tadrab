@@ -2,27 +2,23 @@
 
 namespace Database\Factories;
 
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Student>
- */
 class StudentFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
-    public function definition(): array
+    protected $model = Student::class;
+
+    public function definition()
     {
         return [
-                    'university_id_number' => $this->faker->unique()->numerify('U####'),
-                    'major' => $this->faker->word(),
-                    'faculty' => $this->faker->word(),
-                    'cv' => $this->faker->text(100),
-                    'image' => $this->faker->imageUrl(),
+            'user_id' => User::factory(),
+            'university_id_number' => $this->faker->unique()->numberBetween(100000000, 299999999),
+            'major' => $this->faker->word,
+            'faculty' => $this->faker->word,
+            'image' => 'students_images/default.jpg',
+            'cv' => null,
         ];
     }
 }
